@@ -18,92 +18,102 @@ import {
 
 import { db, auth } from '../../firebase.js'
 
+const MAX_QUANTITY = 20
 
-// =========================================
-// CONSTANTS
-// =========================================
-
-// Maximum quantity per menu item.
-const MAX_ITEM_QUANTITY = 20
-
-
-// =========================================
-// HELPER FUNCTIONS
-// =========================================
-
-// Get the currently authenticated user.
 function requireUser() {
-  const user = auth.currentUser
-
-  if (!user) {
+  if (!auth.currentUser) {
     throw new Error('Please log in first.')
   }
 
-  return user
+  return auth.currentUser
 }
 
+function groupRef(groupId) {
+  if (!/^[A-F0-9]{32}$/.test(groupId)) {
+    throw new Error('Invalid group code.')
+  }
 
-// Generate a secure and unpredictable group invitation code.
-function generateGroupCode() {
-  return crypto.randomUUID()
-    .replaceAll('-', '')
-    .toUpperCase()
+  return doc(db, 'groupOrders', groupId)
 }
 
+function memberRef(groupId, uid) {
+  return doc(groupRef(groupId), 'members', uid)
+}
 
-// =========================================
-// CREATE GROUP ORDER
-// =========================================
+function itemsRef(groupId) {
+  return collection(groupRef(groupId), 'items')
+}
 
-// Create a new group order for a selected restaurant.
+function memberData(user) {
+  return {
+    uid: user.uid,
+    displayName: user.displayName || 'Student',
+    joinedAt: serverTimestamp(),
+  }
+}
+
+function requireOpenGroup(snapshot) {
+  if (!snapshot.exists()) {
+    throw new Error('Group not found.')
+  }
+
+  const group = snapshot.data()
+
+  if (group.status !== 'open') {
+    throw new Error('This group is closed.')
+  }
+
+  return group
+}
+
+function requireAvailableVendor(snapshot) {
+  const vendor = snapshot.data()
+
+  if (!vendor || !vendor.approved || !vendor.isOpen) {
+    throw new Error('Restaurant is unavailable.')
+  }
+
+  return vendor
+}
+
+function requireAvailableItem(snapshot) {
+  const item = snapshot.data()
+
+  if (
+    !item ||
+    item.available !== true ||
+    !Number.isFinite(item.price) ||
+    item.price < 0
+  ) {
+    throw new Error('Menu item is unavailable.')
+  }
+
+  return item
+}
+
+// Create a group and its host membership.
 export async function createGroupOrder(shopId) {
-
   const user = requireUser()
 
-  if (
-    typeof shopId !== 'string' ||
-    !shopId ||
-    shopId.includes('/')
-  ) {
-    throw new Error('Invalid restaurant.')
+  if (!shopId || shopId.includes('/')) {
+    throw new Error('Choose a valid restaurant.')
   }
 
-  // Check whether the restaurant exists and is approved.
-  const vendorRef = doc(db, 'vendors', shopId)
-  const vendorSnapshot = await getDoc(vendorRef)
+  const vendor = await getDoc(doc(db, 'vendors', shopId))
 
-  if (
-    !vendorSnapshot.exists() ||
-    vendorSnapshot.data().approved !== true
-  ) {
-    throw new Error('Restaurant is not available.')
+  if (!vendor.exists() || vendor.data().approved !== true) {
+    throw new Error('Restaurant is unavailable.')
   }
 
-  const vendor = vendorSnapshot.data()
+  const groupId = crypto.randomUUID()
+    .replaceAll('-', '')
+    .toUpperCase()
 
-  // Generate the group invitation code.
-  const groupId = generateGroupCode()
-
-  const groupRef = doc(
-    db,
-    'groupOrders',
-    groupId
-  )
-
-  const memberRef = doc(
-    db,
-    'groupOrders',
-    groupId,
-    'members',
-    user.uid
-  )
-
-  // Create the group and host membership together.
   const batch = writeBatch(db)
 
-  batch.set(groupRef, {
+  batch.set(groupRef(groupId), {
     shopId,
-    shopName: vendor.name,
+    shopName: vendor.data().name,
     hostUid: user.uid,
     status: 'open',
     revision: 0,
@@ -111,699 +121,263 @@ export async function createGroupOrder(shopId) {
     createdAt: serverTimestamp(),
   })
 
-  batch.set(memberRef, {
-    uid: user.uid,
-    displayName: user.displayName || 'Student',
-    joinedAt: serverTimestamp(),
-  })
+  batch.set(memberRef(groupId, user.uid), memberData(user))
 
   await batch.commit()
 
   return groupId
 }
 
-
-// =========================================
-// JOIN GROUP ORDER
-// =========================================
-
-// Join an existing group using its invitation code.
-export async function joinGroupOrder(invitationCode) {
-
+// Join a group using its invitation code.
+export async function joinGroupOrder(code) {
   const user = requireUser()
+  const groupId = code.trim().toUpperCase()
+  const ref = memberRef(groupId, user.uid)
 
-  const groupId = invitationCode
-    .trim()
-    .toUpperCase()
+  const member = await getDoc(ref)
 
-  // Validate the invitation code format.
-  if (!/^[A-F0-9]{32}$/.test(groupId)) {
-    throw new Error('Invalid group invitation code.')
+  if (!member.exists()) {
+    await setDoc(ref, memberData(user))
   }
-
-  const memberRef = doc(
-    db,
-    'groupOrders',
-    groupId,
-    'members',
-    user.uid
-  )
-
-  // Check whether the student has already joined.
-  const existingMember = await getDoc(memberRef)
-
-  if (existingMember.exists()) {
-    return groupId
-  }
-
-  // Firestore rules must verify that the group exists
-  // and is still open before allowing membership.
-  await setDoc(memberRef, {
-    uid: user.uid,
-    displayName: user.displayName || 'Student',
-    joinedAt: serverTimestamp(),
-  })
 
   return groupId
 }
 
-
-// =========================================
-// REAL-TIME GROUP SUBSCRIPTION
-// =========================================
-
-// Listen to changes in a group order.
-export function subscribeToGroupOrder(
-  groupId,
-  onData,
-  onError
-) {
-
-  const groupRef = doc(
-    db,
-    'groupOrders',
-    groupId
-  )
-
+// Listen to changes in the group.
+export function subscribeToGroupOrder(groupId, onData, onError) {
   return onSnapshot(
-    groupRef,
-
+    groupRef(groupId),
     (snapshot) => {
-
-      if (!snapshot.exists()) {
-        onData(null)
-        return
-      }
-
-      onData({
-        ...snapshot.data(),
-        id: snapshot.id,
-      })
+      onData(snapshot.exists()
+        ? { ...snapshot.data(), id: snapshot.id }
+        : null)
     },
-
     onError
   )
 }
 
-
-// =========================================
-// REAL-TIME MEMBER SUBSCRIPTION
-// =========================================
-
-// Listen to members of the group.
-export function subscribeToGroupMembers(
-  groupId,
-  onData,
-  onError
-) {
-
-  const membersRef = collection(
-    db,
-    'groupOrders',
-    groupId,
-    'members'
-  )
-
+// Shared helper for collection listeners.
+function subscribeToCollection(ref, onData, onError) {
   return onSnapshot(
-    membersRef,
-
+    ref,
     (snapshot) => {
-
-      const members = snapshot.docs.map((document) => ({
-        ...document.data(),
-        id: document.id,
-      }))
-
-      onData(members)
+      onData(snapshot.docs.map((item) => ({
+        ...item.data(),
+        id: item.id,
+      })))
     },
-
     onError
   )
 }
 
-
-// =========================================
-// REAL-TIME SHARED CART SUBSCRIPTION
-// =========================================
-
-// Listen to the shared group cart.
-export function subscribeToGroupItems(
-  groupId,
-  onData,
-  onError
-) {
-
-  const itemsRef = collection(
-    db,
-    'groupOrders',
-    groupId,
-    'items'
-  )
-
-  return onSnapshot(
-    itemsRef,
-
-    (snapshot) => {
-
-      const items = snapshot.docs.map((document) => ({
-        ...document.data(),
-        id: document.id,
-      }))
-
-      onData(items)
-    },
-
+export function subscribeToGroupMembers(groupId, onData, onError) {
+  return subscribeToCollection(
+    collection(groupRef(groupId), 'members'),
+    onData,
     onError
   )
 }
 
+export function subscribeToGroupItems(groupId, onData, onError) {
+  return subscribeToCollection(
+    itemsRef(groupId),
+    onData,
+    onError
+  )
+}
 
-// =========================================
-// SHARED GROUP CART CRUD
-// =========================================
-
-// Change an item in the current user's group cart.
-async function changeGroupItem(
-  groupId,
-  menuItemId,
-  calculateQuantity
-) {
-
+// Add, update or remove the current user's cart item.
+async function changeQuantity(groupId, menuItemId, calculate) {
   const user = requireUser()
 
-  // Validate the group ID.
-  if (!/^[A-F0-9]{32}$/.test(groupId)) {
-    throw new Error('Invalid group ID.')
-  }
-
-  // Validate the selected menu item.
-  if (
-    typeof menuItemId !== 'string' ||
-    !menuItemId ||
-    menuItemId.includes('/')
-  ) {
+  if (!menuItemId || menuItemId.includes('/')) {
     throw new Error('Invalid menu item.')
   }
 
-  const groupRef = doc(
-    db,
-    'groupOrders',
-    groupId
+  const group = groupRef(groupId)
+  const member = memberRef(groupId, user.uid)
+  const cartItem = doc(
+    itemsRef(groupId),
+    `${user.uid}_${menuItemId}`
   )
 
-  const memberRef = doc(
-    db,
-    'groupOrders',
-    groupId,
-    'members',
-    user.uid
-  )
+  await runTransaction(db, async (tx) => {
+    const data = requireOpenGroup(await tx.get(group))
+    const membership = await tx.get(member)
+    const current = await tx.get(cartItem)
 
-  // Each member has their own cart entry
-  // for each menu item.
-  const cartItemId = `${user.uid}_${menuItemId}`
-
-  const cartItemRef = doc(
-    db,
-    'groupOrders',
-    groupId,
-    'items',
-    cartItemId
-  )
-
-  // Use a transaction to prevent conflicting cart updates.
-  await runTransaction(db, async (transaction) => {
-
-    // Retrieve the current group.
-    const groupSnapshot = await transaction.get(groupRef)
-
-    if (!groupSnapshot.exists()) {
-      throw new Error('Group order does not exist.')
+    if (!membership.exists()) {
+      throw new Error('Join the group first.')
     }
 
-    const group = groupSnapshot.data()
-
-    // Only open groups can be modified.
-    if (group.status !== 'open') {
-      throw new Error('This group order is closed.')
-    }
-
-    // Verify that the current user is a group member.
-    const memberSnapshot = await transaction.get(memberRef)
-
-    if (!memberSnapshot.exists()) {
-      throw new Error('Please join the group first.')
-    }
-
-    // Retrieve the current cart item.
-    const cartSnapshot = await transaction.get(cartItemRef)
-
-    // Prevent users from modifying another member's item.
     if (
-      cartSnapshot.exists() &&
-      cartSnapshot.data().memberUid !== user.uid
+      current.exists() &&
+      current.data().memberUid !== user.uid
     ) {
-      throw new Error(
-        'You cannot modify another member’s item.'
-      )
+      throw new Error('You can only edit your own items.')
     }
 
-    const currentQuantity = cartSnapshot.exists()
-      ? cartSnapshot.data().qty
-      : 0
+    const qty = calculate(current.data()?.qty ?? 0)
 
-    const quantity = calculateQuantity(currentQuantity)
-
-    // Validate the new quantity.
-    if (
-      !Number.isInteger(quantity) ||
-      quantity < 0 ||
-      quantity > MAX_ITEM_QUANTITY
-    ) {
+    if (!Number.isInteger(qty) || qty < 0 || qty > MAX_QUANTITY) {
       throw new Error('Quantity must be between 0 and 20.')
     }
 
-    // Remove the item when quantity reaches zero.
-    if (quantity === 0) {
+    if (qty === 0) {
+      if (!current.exists()) return
 
-      if (!cartSnapshot.exists()) {
-        return
-      }
-
-      transaction.delete(cartItemRef)
-
-      transaction.update(groupRef, {
-        revision: group.revision + 1,
-      })
-
-      return
-    }
-
-    // Retrieve the selected restaurant.
-    const vendorRef = doc(
-      db,
-      'vendors',
-      group.shopId
-    )
-
-    const vendorSnapshot = await transaction.get(vendorRef)
-
-    // The restaurant must be approved and open.
-    if (
-      !vendorSnapshot.exists() ||
-      vendorSnapshot.data().approved !== true ||
-      vendorSnapshot.data().isOpen !== true
-    ) {
-      throw new Error(
-        'This restaurant is currently unavailable.'
+      tx.delete(cartItem)
+    } else {
+      requireAvailableVendor(
+        await tx.get(doc(db, 'vendors', data.shopId))
       )
+
+      const item = requireAvailableItem(
+        await tx.get(doc(db, 'vendors', data.shopId, 'menu', menuItemId))
+      )
+
+      tx.set(cartItem, {
+        memberUid: user.uid,
+        memberName: membership.data().displayName,
+        menuItemId,
+        name: item.name,
+        price: item.price,
+        qty,
+        updatedAt: serverTimestamp(),
+      })
     }
 
-    // Retrieve the real menu item from Firestore.
-    const menuRef = doc(
-      db,
-      'vendors',
-      group.shopId,
-      'menu',
-      menuItemId
-    )
-
-    const menuSnapshot = await transaction.get(menuRef)
-
-    if (!menuSnapshot.exists()) {
-      throw new Error('Menu item does not exist.')
-    }
-
-    const item = menuSnapshot.data()
-
-    // Check whether the food is available.
-    if (item.available !== true) {
-      throw new Error('This item is currently unavailable.')
-    }
-
-    // Validate the menu item price.
-    if (!Number.isFinite(item.price) || item.price < 0) {
-      throw new Error('Invalid menu item price.')
-    }
-
-    // Create or update the member's cart item.
-    transaction.set(cartItemRef, {
-      memberUid: user.uid,
-      memberName: memberSnapshot.data().displayName,
-      menuItemId,
-      name: item.name,
-      price: item.price,
-      qty: quantity,
-      updatedAt: serverTimestamp(),
-    })
-
-    // Track every cart modification.
-    transaction.update(groupRef, {
-      revision: group.revision + 1,
+    // Keep checkout consistent when members edit the cart.
+    tx.update(group, {
+      revision: data.revision + 1,
     })
   })
 }
 
-
-// =========================================
-// CREATE: ADD GROUP CART ITEM
-// =========================================
-
-// Add a menu item to the shared cart.
-export function addGroupItem(
-  groupId,
-  menuItemId
-) {
-
-  return changeGroupItem(
-    groupId,
-    menuItemId,
-    (currentQuantity) => currentQuantity + 1
-  )
+export function addGroupItem(groupId, menuItemId) {
+  return changeQuantity(groupId, menuItemId, (qty) => qty + 1)
 }
 
-
-// =========================================
-// UPDATE: CHANGE ITEM QUANTITY
-// =========================================
-
-// Change the quantity of the user's own item.
-export function updateGroupItemQuantity(
-  groupId,
-  menuItemId,
-  quantity
-) {
-
-  return changeGroupItem(
-    groupId,
-    menuItemId,
-    () => quantity
-  )
+export function updateGroupItemQuantity(groupId, menuItemId, qty) {
+  return changeQuantity(groupId, menuItemId, () => qty)
 }
 
-
-// =========================================
-// DELETE: REMOVE GROUP CART ITEM
-// =========================================
-
-// Remove the user's own item.
-export function removeGroupItem(
-  groupId,
-  menuItemId
-) {
-
-  return changeGroupItem(
-    groupId,
-    menuItemId,
-    () => 0
-  )
+export function removeGroupItem(groupId, menuItemId) {
+  return changeQuantity(groupId, menuItemId, () => 0)
 }
 
-
-// =========================================
-// GROUP CHECKOUT TRANSACTION
-// Developer: 2417185 - Majdi
-// =========================================
-
-// Submit the combined group order to the restaurant.
+// Submit all group items as one normal vendor order.
 export async function submitGroupOrder(groupId, details) {
-
   const user = requireUser()
 
-  // Validate the group ID.
-  if (!/^[A-F0-9]{32}$/.test(groupId)) {
-    throw new Error('Invalid group ID.')
-  }
-
-  // Validate checkout information.
-  const studentName = details?.name?.trim()
-  const mahallah = details?.mahallah?.trim()
-  const pickupTime = details?.pickupTime?.trim()
+  const studentName = details.name?.trim()
+  const mahallah = details.mahallah?.trim()
+  const pickupTime = details.pickupTime?.trim()
 
   if (!studentName || !mahallah || !pickupTime) {
     throw new Error('Complete all checkout fields.')
   }
 
-  const groupRef = doc(
-    db,
-    'groupOrders',
-    groupId
-  )
+  const ref = groupRef(groupId)
+  const initial = requireOpenGroup(await getDocFromServer(ref))
 
-  // Get the latest group information from the server.
-  const initialSnapshot = await getDocFromServer(groupRef)
-
-  if (!initialSnapshot.exists()) {
-    throw new Error('Group order does not exist.')
+  if (initial.hostUid !== user.uid) {
+    throw new Error('Only the host can place the order.')
   }
 
-  const initialGroup = initialSnapshot.data()
+  const cart = await getDocsFromServer(itemsRef(groupId))
 
-  // Only the host can submit the group order.
-  if (initialGroup.hostUid !== user.uid) {
-    throw new Error('Only the host can submit the order.')
+  if (cart.empty || cart.size > 50) {
+    throw new Error('The cart must contain 1 to 50 entries.')
   }
 
-  if (initialGroup.status !== 'open') {
-    throw new Error('This group order is already closed.')
-  }
-
-  // Record the cart revision before loading its items.
-  const expectedRevision = initialGroup.revision
-
-  const itemsRef = collection(
-    db,
-    'groupOrders',
-    groupId,
-    'items'
-  )
-
-  // Retrieve the latest shared cart.
-  const cartSnapshot = await getDocsFromServer(itemsRef)
-
-  if (cartSnapshot.empty) {
-    throw new Error('The group cart is empty.')
-  }
-
-  // Limit checkout size for this application.
-  if (cartSnapshot.size > 50) {
-    throw new Error(
-      'A group order cannot contain more than 50 cart entries.'
-    )
-  }
-
-  // Use a fixed order ID to help prevent duplicate orders.
   const orderId = `group-${groupId}`
 
-  const orderRef = doc(
-    db,
-    'orders',
-    orderId
-  )
+  await runTransaction(db, async (tx) => {
+    const group = requireOpenGroup(await tx.get(ref))
 
-  // Submit the order and close the group atomically.
-  await runTransaction(db, async (transaction) => {
-
-    const groupSnapshot = await transaction.get(groupRef)
-
-    if (!groupSnapshot.exists()) {
-      throw new Error('Group order does not exist.')
-    }
-
-    const group = groupSnapshot.data()
-
-    // Verify the host again inside the transaction.
     if (group.hostUid !== user.uid) {
-      throw new Error('Only the host can submit the order.')
+      throw new Error('Only the host can place the order.')
     }
 
-    // Prevent repeated submissions.
-    if (group.status !== 'open') {
-      throw new Error('This group order is already closed.')
+    if (group.revision !== initial.revision) {
+      throw new Error('Cart changed. Please try again.')
     }
 
-    // Stop checkout if a member changed the cart.
-    if (group.revision !== expectedRevision) {
-      throw new Error(
-        'The group cart has changed. Please review and try again.'
-      )
-    }
-
-    // Retrieve the restaurant information.
-    const vendorRef = doc(
-      db,
-      'vendors',
-      group.shopId
+    const vendor = requireAvailableVendor(
+      await tx.get(doc(db, 'vendors', group.shopId))
     )
 
-    const vendorSnapshot = await transaction.get(vendorRef)
-
-    if (!vendorSnapshot.exists()) {
-      throw new Error('Restaurant does not exist.')
+    if (!vendor.ownerUid) {
+      throw new Error('Restaurant owner not found.')
     }
 
-    const vendor = vendorSnapshot.data()
-
-    // Verify restaurant availability and ownership.
-    if (
-      vendor.approved !== true ||
-      vendor.isOpen !== true ||
-      !vendor.ownerUid
-    ) {
-      throw new Error('Restaurant is currently unavailable.')
-    }
-
-    // Combine quantities for identical menu items.
-    const combinedItems = new Map()
-
-    // Cache menu documents to avoid repeated reads.
+    const combined = new Map()
     const menuCache = new Map()
-
-    // Store the total in cents.
     let totalCents = 0
 
-    // Validate every cart item before submitting.
-    for (const cartDocument of cartSnapshot.docs) {
+    for (const entry of cart.docs) {
+      const current = await tx.get(entry.ref)
 
-      const currentSnapshot = await transaction.get(
-        cartDocument.ref
-      )
-
-      if (!currentSnapshot.exists()) {
-        throw new Error(
-          'A cart item has been removed. Please try again.'
-        )
+      if (!current.exists()) {
+        throw new Error('Cart changed. Please try again.')
       }
 
-      const cartItem = currentSnapshot.data()
+      const { menuItemId, qty, price } = current.data()
 
-      // Validate the quantity.
-      if (
-        !Number.isInteger(cartItem.qty) ||
-        cartItem.qty < 1 ||
-        cartItem.qty > MAX_ITEM_QUANTITY
-      ) {
-        throw new Error('Invalid cart item quantity.')
+      if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QUANTITY) {
+        throw new Error('Invalid item quantity.')
       }
 
-      const menuItemId = cartItem.menuItemId
-
-      // Validate the menu item ID.
-      if (
-        typeof menuItemId !== 'string' ||
-        !menuItemId ||
-        menuItemId.includes('/')
-      ) {
-        throw new Error('Invalid menu item.')
-      }
-
-      // Retrieve the original menu item.
       if (!menuCache.has(menuItemId)) {
-
-        const menuRef = doc(
-          db,
-          'vendors',
-          group.shopId,
-          'menu',
-          menuItemId
-        )
-
-        const menuSnapshot = await transaction.get(menuRef)
-
-        if (!menuSnapshot.exists()) {
-          throw new Error('A menu item no longer exists.')
-        }
-
         menuCache.set(
           menuItemId,
-          menuSnapshot.data()
+          requireAvailableItem(
+            await tx.get(
+              doc(db, 'vendors', group.shopId, 'menu', menuItemId)
+            )
+          )
         )
       }
 
-      const menuItem = menuCache.get(menuItemId)
+      const item = menuCache.get(menuItemId)
 
-      // Check whether the item is still available.
-      if (menuItem.available !== true) {
+      if (price !== item.price) {
         throw new Error(
-          `${menuItem.name} is currently unavailable.`
+          `Price changed for ${item.name}. Update your cart first.`
         )
       }
 
-      // Validate the current menu price.
-      if (
-        !Number.isFinite(menuItem.price) ||
-        menuItem.price < 0
-      ) {
-        throw new Error('Invalid menu item price.')
-      }
+      const existing = combined.get(menuItemId)
+      const cents = Math.round(item.price * 100)
 
-      // Convert the price into cents.
-      const priceCents = Math.round(menuItem.price * 100)
+      combined.set(menuItemId, {
+        itemId: menuItemId,
+        name: item.name,
+        price: cents / 100,
+        qty: (existing?.qty ?? 0) + qty,
+      })
 
-      // Prevent checkout using outdated prices.
-      if (cartItem.price !== menuItem.price) {
-        throw new Error(
-          `The price of ${menuItem.name} has changed. ` +
-          'Please update the cart before checkout.'
-        )
-      }
-
-      // Combine identical items from different members.
-      const existing = combinedItems.get(menuItemId)
-
-      if (existing) {
-
-        existing.qty += cartItem.qty
-
-      } else {
-
-        combinedItems.set(menuItemId, {
-          itemId: menuItemId,
-          name: menuItem.name,
-          price: priceCents / 100,
-          qty: cartItem.qty,
-        })
-      }
-
-      // Calculate prices in cents to avoid rounding errors.
-      totalCents += priceCents * cartItem.qty
+      totalCents += cents * qty
     }
 
-    // Create an order compatible with the existing dashboard.
-    transaction.set(orderRef, {
-
-      // Group order information.
+    tx.set(doc(db, 'orders', orderId), {
       groupOrderId: groupId,
       isGroupOrder: true,
-
-      // The host is responsible for checkout.
       studentUid: user.uid,
       studentName,
-
-      // Pickup information.
       mahallah,
       pickupTime,
-
-      // Vendor information.
       vendorId: group.shopId,
       vendorName: vendor.name,
       vendorOwnerUid: vendor.ownerUid,
-
-      // Combined food items.
-      items: Array.from(combinedItems.values()),
-
-      // Final group order total.
+      items: [...combined.values()],
       total: totalCents / 100,
-
-      // Existing order status workflow.
       status: 'Received',
-
-      // Creation timestamp.
       createdAt: serverTimestamp(),
     })
 
-    // Close the shared group cart in the same transaction.
-    transaction.update(groupRef, {
+    tx.update(ref, {
       status: 'submitted',
       orderId,
       submittedAt: serverTimestamp(),

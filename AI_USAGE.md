@@ -130,7 +130,12 @@ To build the Vendor Insights feature. A shop's vendor opens a vendor-only Insigh
 
 ### Human Verification
 
-- WRITE WHAT YOU CHECKED YOURSELF, e.g. watched each test fail then pass, ran the full test suite, lint and build, and tested the page as the Palas Coffee vendor.
+### Human Verification
+
+- Pasted and committed each task myself; watched every test fail before the code and pass after. Full suite: 50/50 passing.
+- Fixed the insights route so only vendors can open it, and fixed the invisible "View insights" button.
+- Tested as a student: placed an order and saw the vendor's insights update live; opening /insights as a student redirected me away.
+- Claude checked the vendor view in my browser (totals, best sellers, busy hours, period buttons).
 
 ### Remaining Limitations
 

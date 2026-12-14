@@ -80,3 +80,32 @@ To integrate Jackal's Corner into the shared CampusEats application and develop 
 ### Remaining Limitations
 
 Full unauthorized-access testing and automated shop importer tests are still pending.
+
+## Entry 003 - Ratings and Reviews Feature
+
+- **Name:** Aniq
+- **Matric Number:** 2418979
+- **Date:** 14 December 2026
+- **AI Tool:** Claude
+- **Branch:** `feature-ratings`
+
+### Purpose
+
+To build the Ratings and Reviews feature. After an order is collected, the student gives a star rating and a short review. Reviews are stored in the Firestore `reviews` collection. Only the student who collected the order can review it, once per order.
+
+### AI Assistance
+
+- Wrote the review service, hooks, star rating input, review form, order review panel and shop reviews list.
+- Used the order ID as the review document ID so the rules can enforce one review per order.
+- Wrote the `reviews` security rules: the order must exist, belong to the student and be Collected; the rating must be a whole number from 1 to 5; the comment is at most 280 characters; reviews cannot be edited.
+- Added one line to `OrdersPage.jsx` and one line to `VendorPage.jsx` to show the feature.
+- Wrote 14 automated tests in `src/__tests__/ratings.test.jsx`.
+
+### Human Verification
+
+- Automated checks: 25 of 25 tests passed, lint reported 0 errors, and the production build succeeded.
+- Manually tested on local website. Collected an order and submitted a review; tried to review an uncollected order; tried to review twice; checked the shop page shows the average.
+
+### Remaining Limitations
+
+The `reviews` rules have not yet been tested in the Firebase Rules Playground or emulator. Guests who are not signed in cannot read reviews. Reviews cannot be edited or deleted by students.

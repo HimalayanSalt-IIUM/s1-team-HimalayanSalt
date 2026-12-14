@@ -45,6 +45,11 @@ const SeedPage = lazy(
   () => import('./pages/SeedPage.jsx')
 )
 
+
+// Vendor Insights · 2411761
+const InsightsPage = lazy(
+  () => import('./features/vendor-insights/InsightsPage.jsx')
+)
 // Main CampusEats application component.
 //
 // WEEK 8 architecture:
@@ -120,6 +125,12 @@ function App() {
                 />
 
               </Route>
+              
+                {/* Vendor Insights · 2411761 */}
+                <Route
+                  path="insights"
+                  element={<InsightsPage />}
+                />
 
               {/* VENDOR-ONLY ROUTES */}
               <Route element={<RoleRoute roles={['vendor']} />}>

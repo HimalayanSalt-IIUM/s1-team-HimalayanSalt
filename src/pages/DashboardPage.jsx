@@ -165,7 +165,7 @@ export default function DashboardPage() {
 
         {/* Vendor Insights · 2411761 */}
         <p>
-          <Link to="/insights" className="btn">
+          <Link to="/insights" className="btn btn-outline btn-small">
             View insights
           </Link>
         </p>

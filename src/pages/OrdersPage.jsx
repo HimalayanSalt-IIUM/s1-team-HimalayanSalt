@@ -4,6 +4,9 @@ import { Link } from 'react-router'
 import OrderStatus from '../components/OrderStatus.jsx'
 import OrderActions from '../components/OrderActions.jsx'
 
+// 2418979: Ratings and Reviews feature.
+import OrderReview from '../features/ratings/OrderReview.jsx'
+
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useMyOrders } from '../hooks/useMyOrders.js'
 
@@ -92,6 +95,9 @@ export default function OrdersPage() {
             {order.status === 'Received' && (
               <OrderActions order={order} />
             )}
+
+            {/* 2418979: Rate and review the order after pickup. */}
+            <OrderReview order={order} />
 
           </li>
         ))}

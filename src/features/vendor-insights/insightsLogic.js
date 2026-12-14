@@ -48,3 +48,62 @@ export function summarizeOrders(orders) {
 
     return { orderCount: orders.length, sales, itemsSold }
 }
+
+
+// The items sold the most, with how much each one earned.
+// Ties in quantity are listed alphabetically.
+export function getBestSellers(orders, limit = 5) {
+  const byItem = new Map()
+
+  for (const order of orders) {
+    for (const item of order.items ?? []) {
+      const current = byItem.get(item.itemId) ?? {
+        itemId: item.itemId,
+        name: item.name,
+        qty: 0,
+        sales: 0,
+      }
+
+      // Use the price stored on the order, because the
+      // menu price may have changed since.
+      current.qty += item.qty
+      current.sales += item.price * item.qty
+
+      byItem.set(item.itemId, current)
+    }
+  }
+
+  return [...byItem.values()]
+    .sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name))
+    .slice(0, limit)
+}
+
+// A valid pickup time looks like "09:30" or "23:05".
+const PICKUP_TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+// Count orders for each pickup hour, earliest hour first.
+// Orders without a valid pickup time are skipped.
+export function getBusyHours(orders) {
+  const counts = new Map()
+
+  for (const order of orders) {
+    if (typeof order.pickupTime !== 'string') continue
+    if (!PICKUP_TIME.test(order.pickupTime)) continue
+
+    const hour = Number(order.pickupTime.slice(0, 2))
+
+    counts.set(hour, (counts.get(hour) ?? 0) + 1)
+  }
+
+  return [...counts.entries()]
+    .map(([hour, count]) => ({ hour, count }))
+    .sort((a, b) => a.hour - b.hour)
+}
+
+// Turn 0-23 into a 12-hour label such as "9 am" or "1 pm".
+export function formatHour(hour) {
+  const suffix = hour < 12 ? 'am' : 'pm'
+  const twelveHour = hour % 12 === 0 ? 12 : hour % 12
+
+  return `${twelveHour} ${suffix}`
+}

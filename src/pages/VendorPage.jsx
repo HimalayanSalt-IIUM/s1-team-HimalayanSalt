@@ -2,8 +2,13 @@
 import { Link, useParams } from 'react-router'
 import MenuList from '../components/MenuList.jsx'
 import DailySpecial from '../components/DailySpecial.jsx'
+
+// 2418979: Ratings and Reviews feature.
+import VendorReviews from '../features/ratings/VendorReviews.jsx'
+
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useVendor } from '../hooks/useVendor.js'
+
 
 // VendorPage displays one restaurant and its live menu.
 export default function VendorPage() {
@@ -90,6 +95,9 @@ export default function VendorPage() {
       </h2>
 
       <MenuList items={items} />
+
+      {/* 2418979: Average rating and student reviews. */}
+      <VendorReviews vendorId={vendor.id} />
 
     </section>
   )

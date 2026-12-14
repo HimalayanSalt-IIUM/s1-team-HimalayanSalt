@@ -211,5 +211,66 @@ service cloud.firestore {
         && resource.data.studentUid == request.auth.uid
         && resource.data.status == 'Received';
     }
+
+    // =========================================
+    // RATINGS AND REVIEWS SECURITY RULES
+    // =========================================
+
+    // 2418979: ratings and reviews. Only the student who collected
+    // the order can review it, and only once per order.
+    //
+    // The review's document ID is the order ID (reviews/{orderId}).
+    // A second review for the same order would therefore be an
+    // update, and updates are never allowed.
+    match /reviews/{orderId} {
+
+      // The order this review belongs to.
+      function orderPath() {
+        return /databases/$(database)/documents/orders/$(orderId);
+      }
+
+      // Signed-in users can read reviews.
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        // The order must exist and belong to this student.
+        && exists(orderPath())
+        && get(orderPath()).data.studentUid == request.auth.uid
+        && request.resource.data.studentUid == request.auth.uid
+        // The order must already be collected.
+        && get(orderPath()).data.status == 'Collected'
+        // Review fields must match the real order.
+        && request.resource.data.orderId == orderId
+        && request.resource.data.vendorId
+          == get(orderPath()).data.vendorId
+        && request.resource.data.vendorName
+          == get(orderPath()).data.vendorName
+        && request.resource.data.studentName
+          == get(orderPath()).data.studentName
+        // Only these fields are allowed, and all are required.
+        && request.resource.data.keys().hasOnly([
+          'orderId', 'vendorId', 'vendorName', 'studentUid',
+          'studentName', 'rating', 'comment', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'orderId', 'vendorId', 'vendorName', 'studentUid',
+          'studentName', 'rating', 'comment', 'createdAt'
+        ])
+        // Rating: a whole number from 1 to 5.
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        // Comment: optional text, at most 280 characters.
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 280
+        // The time must come from the server.
+        && request.resource.data.createdAt == request.time;
+
+      // Reviews cannot be edited.
+      allow update: if false;
+
+      // Only admins can remove a review (moderation).
+      allow delete: if isAdmin();
+    }
   }
 }

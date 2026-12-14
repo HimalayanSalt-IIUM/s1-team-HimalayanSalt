@@ -5,577 +5,355 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-
-import {
-  collection,
-  onSnapshot,
-} from 'firebase/firestore'
-
-import { db, auth } from '../../firebase.js'
-
+import { collection, onSnapshot } from 'firebase/firestore'
+import { auth, db } from '../../firebase.js'
 import { useGroupOrder } from './useGroupOrder.js'
-import { addGroupItem } from './groupOrdersService.js'
 import { formatCurrency } from './groupOrdersUtils.js'
 
-import GroupCart from './GroupCart.jsx'
-
+import {
+  addGroupItem,
+  updateGroupItemQuantity,
+  removeGroupItem,
+  submitGroupOrder,
+} from './groupOrdersService.js'
 
 export default function GroupOrderRoom() {
-
   const { groupId } = useParams()
   const userUid = auth.currentUser?.uid
 
-  // Retrieve real-time group information.
-  const orderState = useGroupOrder(groupId, userUid)
-
   const {
     group,
-    members,
-    myItems,
+    items,
     loading,
     error,
     isHost,
     isOpen,
-    isSubmitted,
-    isCancelled,
     canEditCart,
-    memberCount,
-  } = orderState
+    canSubmit,
+    groupTotal,
+  } = useGroupOrder(groupId, userUid)
 
+  const [menuState, setMenuState] = useState({
+    key: '',
+    items: [],
+    error: '',
+  })
 
-  // Restaurant menu state.
-  const [menuSnapshot, setMenuSnapshot] = useState(null)
-
-  // Operation state.
-  const [busy, setBusy] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
   const [actionError, setActionError] = useState('')
-  const [notice, setNotice] = useState('')
 
   const shopId = group?.shopId
+  const menuKey = `${groupId}:${shopId}:${userUid}`
 
+  const menu = menuState.key === menuKey
+    ? menuState.items
+    : []
 
-  // Subscribe to the selected restaurant menu.
+  // Listen to the restaurant menu.
   useEffect(() => {
+    if (!shopId || !userUid || !isOpen) return
 
-    if (!shopId || !userUid || error || !isOpen) {
-      return
-    }
-
-    const menuRef = collection(
-      db,
-      'vendors',
-      shopId,
-      'menu'
-    )
-
-    const unsubscribe = onSnapshot(
-      menuRef,
-
+    return onSnapshot(
+      collection(db, 'vendors', shopId, 'menu'),
       (snapshot) => {
-
-        const menu = snapshot.docs.map(
-          (document) => ({
-            ...document.data(),
-            id: document.id,
-          })
-        )
-
-        menu.sort((a, b) =>
-          String(a.name).localeCompare(String(b.name))
-        )
-
-        setMenuSnapshot({
-          shopId,
-          userUid,
-          menu,
-          error: null,
+        setMenuState({
+          key: menuKey,
+          items: snapshot.docs.map((item) => ({
+            ...item.data(),
+            id: item.id,
+          })),
+          error: '',
         })
       },
-
       (err) => {
-
-        setMenuSnapshot({
-          shopId,
-          userUid,
-          menu: [],
-          error:
-            err.message ||
-            'Unable to load the restaurant menu.',
+        setMenuState({
+          key: menuKey,
+          items: [],
+          error: err.message,
         })
       }
     )
+  }, [shopId, userUid, isOpen, menuKey])
 
-    return unsubscribe
-
-  }, [shopId, userUid, error, isOpen])
-
-
-  // Prevent an old restaurant menu from appearing.
-  const currentMenu =
-    menuSnapshot?.shopId === shopId &&
-    menuSnapshot?.userUid === userUid
-      ? menuSnapshot
-      : null
-
-  const menu = currentMenu?.menu ?? []
-
-  const menuLoading =
-    Boolean(shopId) && !currentMenu
-
-  const menuError = currentMenu?.error
-
-
-  // Copy the invitation code.
-  async function handleCopyCode() {
-
+  // Handle Firestore actions.
+  async function runAction(action) {
+    setBusy(true)
     setActionError('')
-    setNotice('')
+    setMessage('')
 
     try {
-
-      await navigator.clipboard.writeText(groupId)
-
-      setNotice('Invitation code copied.')
-
-    } catch {
-
-      setActionError(
-        'Unable to copy automatically. ' +
-        'Please copy the invitation code manually.'
-      )
-    }
-  }
-
-
-  // Add food to the current member's cart.
-  async function handleAddItem(menuItemId) {
-
-    if (!canEditCart || busy) {
-      return
-    }
-
-    setBusy(menuItemId)
-    setActionError('')
-    setNotice('')
-
-    try {
-
-      await addGroupItem(groupId, menuItemId)
-
-      setNotice('Item added to your group cart.')
-
+      await action()
     } catch (err) {
-
-      setActionError(
-        err.message || 'Unable to add this item.'
-      )
-
+      setActionError(err.message)
     } finally {
-
-      setBusy(null)
+      setBusy(false)
     }
   }
 
+  async function copyCode() {
+    await runAction(async () => {
+      await navigator.clipboard.writeText(groupId)
+      setMessage('Invitation code copied!')
+    })
+  }
 
-  // Authentication state.
-  if (!userUid) {
+  function handleCheckout(event) {
+    event.preventDefault()
 
-    return (
-      <main className="group-orders-page">
+    const form = new FormData(event.currentTarget)
 
-        <h1>Group Orders</h1>
-
-        <p>Please log in to continue.</p>
-
-        <Link to="/login">
-          Log In
-        </Link>
-
-      </main>
+    runAction(() =>
+      submitGroupOrder(groupId, {
+        name: form.get('name'),
+        mahallah: form.get('mahallah'),
+        pickupTime: form.get('pickupTime'),
+      })
     )
   }
 
+  if (loading) return <p>Loading group order...</p>
 
-  // Display the loading state.
-  if (loading) {
-
-    return (
-      <main className="group-orders-page">
-
-        <p role="status">
-          Loading group order...
-        </p>
-
-      </main>
-    )
-  }
-
-
-  // Display unavailable or inaccessible groups.
   if (error || !group) {
-
     return (
-      <main className="group-orders-page">
-
-        <h1>Group Orders</h1>
-
-        <div
-          className="group-order-error"
-          role="alert"
-        >
-          {error || 'Group order not found.'}
-        </div>
-
-        <Link
-          to="/group-orders"
-          className="group-order-primary"
-        >
-          Back to Group Orders
-        </Link>
-
-      </main>
+      <section className="group-orders-page">
+        <Link to="/group-orders">← Group Orders</Link>
+        <p className="group-order-error">
+          {error?.message || error || 'Group not found.'}
+        </p>
+      </section>
     )
   }
-
 
   return (
+    <section className="group-orders-page">
+      <Link to="/group-orders">← Group Orders</Link>
 
-    <main className="group-orders-page">
+      <h1>{group.shopName}</h1>
 
-
-      {/* GROUP HEADER */}
-
-      <header className="group-orders-header">
-
-        <Link to="/group-orders">
-          Back to Group Orders
-        </Link>
-
-        <h1>{group.shopName}</h1>
-
-        <p>Group Order Room</p>
-
-        <div className="group-order-meta">
-
-          <span
-            className={`group-order-status ${group.status}`}
-          >
-            {group.status.toUpperCase()}
-          </span>
-
-          <span>
-            {memberCount} member(s)
-          </span>
-
-          <span>
-            {isHost ? 'Host' : 'Member'}
-          </span>
-
-        </div>
-
-      </header>
-
-
-      {/* SUBMITTED GROUP STATUS */}
-
-      {isSubmitted && (
-
-        <section className="group-order-card">
-
-          <h2>Order Submitted</h2>
-
-          <p>
-            The group order has been sent
-            to the restaurant.
-          </p>
-
-          {group.orderId && (
-            <p>Order ID: {group.orderId}</p>
-          )}
-
-          {isHost && (
-
-            <Link
-              to="/orders"
-              className="group-order-primary"
-            >
-              View My Orders
-            </Link>
-
-          )}
-
-        </section>
-
-      )}
-
-
-      {/* CANCELLED GROUP STATUS */}
-
-      {isCancelled && (
-
-        <section className="group-order-card">
-
-          <h2>Group Cancelled</h2>
-
-          <p>
-            This group order has been cancelled
-            by the host.
-          </p>
-
-        </section>
-
-      )}
-
-
-      {/* OPERATION MESSAGES */}
+      <p>
+        Group Order · {isHost ? 'Host' : 'Member'}
+      </p>
 
       {actionError && (
-
-        <div
-          className="group-order-error"
-          role="alert"
-        >
+        <p className="group-order-error" role="alert">
           {actionError}
-        </div>
-
+        </p>
       )}
 
-      {notice && (
-
-        <div
-          className="group-order-success"
-          role="status"
-        >
-          {notice}
-        </div>
-
+      {message && (
+        <p className="group-order-success">{message}</p>
       )}
 
+      {!isOpen && (
+        <div className="group-order-card">
+          <h2>
+            {group.status === 'submitted'
+              ? 'Order Submitted'
+              : 'Group Closed'}
+          </h2>
 
-      {/* INVITATION CODE */}
+          {isHost && group.status === 'submitted' && (
+            <Link to="/orders">View My Orders</Link>
+          )}
+        </div>
+      )}
 
       {isOpen && (
+        <>
+          {/* Invite friends */}
+          <div className="group-order-card">
+            <h2>Invite Friends</h2>
 
-        <section className="group-order-card">
+            <div className="group-order-invite">
+              <input
+                className="group-order-input"
+                aria-label="Invitation code"
+                value={groupId}
+                readOnly
+              />
 
-          <h2>Invite Your Friends</h2>
-
-          <p>
-            Share this invitation code with
-            friends who want to join.
-          </p>
-
-          <label htmlFor="group-invitation-code">
-            Invitation Code
-          </label>
-
-          <div className="group-order-invite">
-
-            <input
-              id="group-invitation-code"
-              className="group-order-input"
-              value={groupId}
-              readOnly
-              onFocus={(event) =>
-                event.target.select()
-              }
-            />
-
-            <button
-              type="button"
-              className="group-order-primary"
-              onClick={handleCopyCode}
-            >
-              Copy Code
-            </button>
-
+              <button
+                className="group-order-secondary"
+                onClick={copyCode}
+                disabled={busy}
+              >
+                Copy Code
+              </button>
+            </div>
           </div>
 
-        </section>
+          {/* Restaurant menu */}
+          <div className="group-order-card">
+            <h2>Menu</h2>
 
-      )}
+            {menuState.key === menuKey && menuState.error && (
+              <p className="group-order-error">
+                {menuState.error}
+              </p>
+            )}
 
+            {menuState.key !== menuKey && (
+              <p>Loading menu...</p>
+            )}
 
-      {/* GROUP MEMBERS */}
-
-      <section className="group-order-card">
-
-        <h2>Group Members ({memberCount})</h2>
-
-        <div className="group-order-members">
-
-          {members.map((member) => (
-
-            <div
-              key={member.uid}
-              className="group-order-member"
-            >
-
-              <div>
-
-                <strong>
-                  {member.displayName}
-                </strong>
-
-                {member.uid === userUid && (
-                  <span> (You)</span>
-                )}
-
-              </div>
-
-              <span className="group-order-hint">
-
-                {member.uid === group.hostUid
-                  ? 'Host'
-                  : 'Member'}
-
-              </span>
-
-            </div>
-
-          ))}
-
-        </div>
-
-      </section>
-
-
-      {/* RESTAURANT MENU */}
-
-      {isOpen && (
-
-        <section className="group-order-card">
-
-          <h2>Restaurant Menu</h2>
-
-          <p>
-            Choose food to add to your
-            own group cart.
-          </p>
-
-          {menuLoading && (
-
-            <p role="status">
-              Loading restaurant menu...
-            </p>
-
-          )}
-
-          {menuError && (
-
-            <div
-              className="group-order-error"
-              role="alert"
-            >
-              {menuError}
-            </div>
-
-          )}
-
-          {!menuLoading &&
-            !menuError &&
-            menu.length === 0 && (
-
-              <p>No menu items available.</p>
-
-          )}
-
-          <div className="group-order-menu">
-
-            {menu.map((item) => {
-
-              const validPrice =
-                Number.isFinite(item.price) &&
-                item.price >= 0
-
-              const available =
-                item.available === true &&
-                validPrice
-
-              const myQuantity =
-                myItems.find(
-                  (line) =>
-                    line.menuItemId === item.id
-                )?.qty ?? 0
-
-              return (
-
-                <article
+            <div className="group-order-menu">
+              {menu.map((item) => (
+                <div
                   key={item.id}
                   className="group-order-menu-item"
                 >
+                  <h3>{item.name}</h3>
 
-                  <div>
-
-                    <h3>{item.name}</h3>
-
-                    {item.description && (
-                      <p>{item.description}</p>
-                    )}
-
-                    <strong>
-
-                      {validPrice
-                        ? formatCurrency(item.price)
-                        : 'Price unavailable'}
-
-                    </strong>
-
-                    {myQuantity > 0 && (
-
-                      <p className="group-order-hint">
-                        In your cart: {myQuantity}
-                      </p>
-
-                    )}
-
-                  </div>
+                  <p>{formatCurrency(item.price)}</p>
 
                   <button
-                    type="button"
                     className="group-order-primary"
                     disabled={
+                      busy ||
                       !canEditCart ||
-                      !available ||
-                      Boolean(busy) ||
-                      myQuantity >= 20
+                      item.available !== true
                     }
                     onClick={() =>
-                      handleAddItem(item.id)
+                      runAction(() =>
+                        addGroupItem(groupId, item.id)
+                      )
                     }
                   >
-
-                    {!available
-                      ? 'Unavailable'
-                      : busy === item.id
-                        ? 'Adding...'
-                        : myQuantity >= 20
-                          ? 'Limit Reached'
-                          : 'Add to Group'}
-
+                    {item.available === true
+                      ? 'Add to Group'
+                      : 'Unavailable'}
                   </button>
-
-                </article>
-
-              )
-            })}
-
+                </div>
+              ))}
+            </div>
           </div>
-
-        </section>
-
+        </>
       )}
 
+      {/* Shared cart */}
+      <div className="group-order-card">
+        <h2>Group Cart</h2>
 
-      {/* SHARED CART AND CHECKOUT */}
+        {items.length === 0 && (
+          <p>No items added yet.</p>
+        )}
 
-      <GroupCart
-        key={`${groupId}:${userUid}`}
-        groupId={groupId}
-        userUid={userUid}
-        orderState={orderState}
-      />
+        {items.map((item) => (
+          <div
+            key={item.id}
+            className="group-order-cart-item"
+          >
+            <div>
+              <h3>{item.name} × {item.qty}</h3>
 
-    </main>
+              <p>
+                {item.memberName}
+                {item.memberUid === userUid ? ' (You)' : ''}
+              </p>
+
+              <strong>
+                {formatCurrency(item.price * item.qty)}
+              </strong>
+            </div>
+
+            {canEditCart && item.memberUid === userUid && (
+              <div className="group-order-quantity">
+                <button
+                  className="group-order-secondary"
+                  disabled={busy}
+                  aria-label={`Decrease ${item.name} quantity`}
+                  onClick={() =>
+                    runAction(() =>
+                      item.qty === 1
+                        ? removeGroupItem(groupId, item.menuItemId)
+                        : updateGroupItemQuantity(
+                            groupId,
+                            item.menuItemId,
+                            item.qty - 1
+                          )
+                    )
+                  }
+                >
+                  −
+                </button>
+
+                <span>{item.qty}</span>
+
+                <button
+                  className="group-order-secondary"
+                  disabled={busy || item.qty >= 20}
+                  aria-label={`Increase ${item.name} quantity`}
+                  onClick={() =>
+                    runAction(() =>
+                      updateGroupItemQuantity(
+                        groupId,
+                        item.menuItemId,
+                        item.qty + 1
+                      )
+                    )
+                  }
+                >
+                  +
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+
+        <div className="group-order-summary-row group-order-total">
+          <strong>Total</strong>
+          <strong>{formatCurrency(groupTotal)}</strong>
+        </div>
+      </div>
+
+      {/* Only the host can submit the group order. */}
+      {isHost && isOpen && (
+        <div className="group-order-card">
+          <h2>Checkout</h2>
+
+          <form
+            className="group-order-checkout"
+            onSubmit={handleCheckout}
+          >
+            <label htmlFor="name">Name</label>
+            <input
+              id="name"
+              name="name"
+              className="group-order-input"
+              defaultValue={auth.currentUser?.displayName || ''}
+              maxLength={100}
+              required
+            />
+
+            <label htmlFor="mahallah">Mahallah</label>
+            <input
+              id="mahallah"
+              name="mahallah"
+              className="group-order-input"
+              placeholder="Enter your mahallah"
+              maxLength={100}
+              required
+            />
+
+            <label htmlFor="pickupTime">Pickup Time</label>
+            <input
+              id="pickupTime"
+              name="pickupTime"
+              className="group-order-input"
+              type="time"
+              required
+            />
+
+            <button
+              className="group-order-primary"
+              disabled={busy || !canSubmit}
+            >
+              Place Group Order
+            </button>
+          </form>
+        </div>
+      )}
+    </section>
   )
 }

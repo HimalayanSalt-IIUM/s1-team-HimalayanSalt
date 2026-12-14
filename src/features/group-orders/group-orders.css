@@ -3,52 +3,29 @@
 /* Developer: Majdi */
 /* Matric Number: 2417185 */
 
-
-/* =========================================
-   DESIGN VARIABLES AND PAGE LAYOUT
-   ========================================= */
-
 .group-orders-page {
-  --go-primary: #15803d;
-  --go-primary-hover: #166534;
-  --go-background: #ffffff;
-  --go-surface: #f8fafc;
+  --go-primary: #00685e;
+  --go-hover: #00534b;
   --go-border: #e2e8f0;
-  --go-text: #1e293b;
-  --go-muted: #64748b;
-  --go-danger: #dc2626;
-  --go-radius: 12px;
 
-  width: 100%;
   max-width: 1000px;
   margin: 0 auto;
-  padding: 24px 16px;
-  color: var(--go-text);
-  box-sizing: border-box;
+  padding: 16px;
+  color: #1e293b;
   overflow-wrap: anywhere;
 }
 
-.group-orders-page *,
-.group-orders-page *::before,
-.group-orders-page *::after {
+.group-orders-page * {
   box-sizing: border-box;
-}
-
-.group-orders-page h1,
-.group-orders-page h2,
-.group-orders-page h3 {
-  color: var(--go-text);
-  line-height: 1.4;
 }
 
 .group-orders-page h1 {
   margin: 16px 0 8px;
-  font-size: 2rem;
 }
 
 .group-orders-page h2 {
   margin: 0 0 12px;
-  font-size: 1.3rem;
+  font-size: 1.25rem;
 }
 
 .group-orders-page h3 {
@@ -57,177 +34,69 @@
 }
 
 .group-orders-page p {
-  margin: 6px 0 12px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
-
-/* =========================================
-   PAGE HEADER
-   ========================================= */
-
-.group-orders-header {
-  margin-bottom: 24px;
-}
-
-.group-orders-header > a {
-  color: var(--go-primary);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.group-orders-header > a:hover {
-  text-decoration: underline;
-}
-
-.group-orders-header > p {
-  color: var(--go-muted);
-}
-
-.group-order-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-  font-size: 0.875rem;
-}
-
-
-/* =========================================
-   STATUS INDICATORS
-   ========================================= */
-
-.group-order-status {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.group-order-status.open {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.group-order-status.submitted {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.group-order-status.cancelled {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-
-/* =========================================
-   CARDS AND ENTRY PAGE
-   ========================================= */
-
-.group-order-card,
-.group-order-guide {
-  min-width: 0;
-  margin-bottom: 20px;
-  padding: 24px;
-  background: var(--go-background);
+.group-orders-page .group-order-card {
+  background: white;
   border: 1px solid var(--go-border);
-  border-radius: var(--go-radius);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
 }
 
-.group-order-options {
+.group-order-options,
+.group-order-menu {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
 }
 
-.group-order-options .group-order-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+.group-order-menu-item {
+  padding: 16px;
+  background: #f5f6f8;
+  border: 1px solid var(--go-border);
+  border-radius: 8px;
 }
 
-.group-order-options form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.group-order-menu-item button {
   width: 100%;
 }
 
-.group-order-options .group-order-primary {
-  width: 100%;
-  margin-top: auto;
-}
-
-.group-order-guide ol {
-  padding-left: 24px;
-  margin-bottom: 0;
-}
-
-.group-order-guide li {
-  margin-bottom: 10px;
-  line-height: 1.6;
-}
-
-
-/* =========================================
-   BUTTONS
-   ========================================= */
-
-.group-order-primary,
-.group-order-secondary,
-.group-order-danger {
+.group-orders-page .group-order-primary,
+.group-orders-page .group-order-secondary {
   display: inline-flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   min-height: 44px;
   padding: 10px 16px;
-  border: 1px solid transparent;
+  margin: 4px 0;
   border-radius: 8px;
   font: inherit;
-  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.4;
-  text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
 }
 
-.group-order-primary {
+.group-orders-page .group-order-primary {
   background: var(--go-primary);
-  color: #ffffff;
+  color: white;
+  border: 1px solid var(--go-primary);
 }
 
-.group-order-primary:hover:not(:disabled) {
-  background: var(--go-primary-hover);
-  color: #ffffff;
+.group-orders-page .group-order-primary:hover:not(:disabled) {
+  background: var(--go-hover);
+  color: white;
 }
 
-.group-order-secondary {
-  background: var(--go-background);
-  color: var(--go-text);
-  border-color: var(--go-border);
+.group-orders-page .group-order-secondary {
+  background: white;
+  color: var(--go-primary);
+  border: 1px solid var(--go-border);
 }
 
-.group-order-secondary:hover:not(:disabled) {
-  background: #f1f5f9;
-}
-
-.group-order-danger {
-  background: #fee2e2;
-  color: #b91c1c;
-  border-color: #fecaca;
-}
-
-.group-order-danger:hover:not(:disabled) {
-  background: #fecaca;
+.group-orders-page .group-order-secondary:hover:not(:disabled) {
+  background: #e6f3f1;
 }
 
 .group-orders-page button:disabled {
@@ -235,181 +104,52 @@
   cursor: not-allowed;
 }
 
-.group-orders-page button:focus-visible,
-.group-orders-page a:focus-visible,
-.group-order-input:focus-visible {
-  outline: 3px solid #22c55e;
+.group-orders-page :focus-visible {
+  outline: 2px solid var(--go-primary);
   outline-offset: 3px;
 }
 
-
-/* =========================================
-   FORM INPUTS
-   ========================================= */
-
-.group-orders-page label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
+.group-orders-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .group-order-input {
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 12px;
+  padding: 10px;
   border: 1px solid var(--go-border);
   border-radius: 8px;
-  background: var(--go-background);
-  color: var(--go-text);
+  background: white;
+  color: #1e293b;
   font: inherit;
 }
 
-.group-order-input::placeholder {
-  color: var(--go-muted);
-}
-
-.group-order-input:focus {
-  border-color: var(--go-primary);
-}
-
-.group-order-input:disabled {
-  opacity: 0.6;
-}
-
-.group-order-checkout {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.group-order-checkout label {
-  margin-bottom: 0;
-}
-
-.group-order-checkout .group-order-primary {
-  margin-top: 12px;
-  width: 100%;
-}
-
-
-/* =========================================
-   INVITATION CODE
-   ========================================= */
-
 .group-order-invite {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 10px;
-}
-
-.group-order-invite .group-order-input {
-  flex: 1;
-  font-family: monospace;
-  font-size: 0.9rem;
-  letter-spacing: 0.03em;
-  background: var(--go-surface);
 }
 
 .group-order-invite button {
   flex-shrink: 0;
 }
 
-
-/* =========================================
-   GROUP MEMBERS
-   ========================================= */
-
-.group-order-members {
+.group-order-cart-item,
+.group-order-summary-row {
   display: flex;
-  flex-direction: column;
-}
-
-.group-order-member {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   padding: 14px 0;
   border-bottom: 1px solid var(--go-border);
 }
 
-.group-order-member:last-child {
-  border-bottom: 0;
-}
-
-
-/* =========================================
-   RESTAURANT MENU
-   ========================================= */
-
-.group-order-menu {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 16px;
-}
-
-.group-order-menu-item {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  min-width: 0;
-  padding: 18px;
-  background: var(--go-surface);
-  border: 1px solid var(--go-border);
-  border-radius: 10px;
-}
-
-.group-order-menu-item p {
-  color: var(--go-muted);
-  font-size: 0.875rem;
-}
-
-.group-order-menu-item strong {
-  color: var(--go-primary);
-  font-size: 1.1rem;
-}
-
-.group-order-menu-item button {
-  width: 100%;
-}
-
-
-/* =========================================
-   SHARED GROUP CART
-   ========================================= */
-
-.group-order-cart {
-  width: 100%;
-}
-
-.group-order-cart-items {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.group-order-cart-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  padding: 18px;
-  background: var(--go-surface);
-  border: 1px solid var(--go-border);
-  border-radius: 10px;
-}
-
 .group-order-cart-item p {
   margin: 4px 0;
-  font-size: 0.875rem;
-}
-
-.group-order-cart-item strong {
-  font-size: 1rem;
+  color: #64748b;
 }
 
 .group-order-quantity {
@@ -420,302 +160,45 @@
 
 .group-order-quantity button {
   width: 44px;
-  min-width: 44px;
-  height: 44px;
-  padding: 0;
-  font-size: 1.2rem;
-}
-
-.group-order-quantity span {
-  min-width: 24px;
-  text-align: center;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.group-order-item-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  grid-column: 1 / -1;
-}
-
-
-/* =========================================
-   EMPTY CART
-   ========================================= */
-
-.group-order-empty {
-  padding: 30px 16px;
-  background: var(--go-surface);
-  border: 1px dashed var(--go-border);
-  border-radius: 10px;
-  text-align: center;
-}
-
-.group-order-empty p {
-  color: var(--go-muted);
-}
-
-
-/* =========================================
-   INDIVIDUAL PAYMENT BREAKDOWN
-   ========================================= */
-
-.group-order-breakdown {
-  display: flex;
-  flex-direction: column;
-}
-
-.group-order-breakdown-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--go-border);
-}
-
-.group-order-breakdown-item:last-child {
-  border-bottom: 0;
-}
-
-.group-order-breakdown-item p {
-  margin-bottom: 0;
-}
-
-.group-order-breakdown-item > strong {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-
-/* =========================================
-   ORDER TOTAL
-   ========================================= */
-
-.group-order-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.group-order-summary-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.group-order-summary-row strong {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
+  padding: 8px;
 }
 
 .group-order-total {
-  padding-top: 18px;
-  border-top: 2px solid var(--go-border);
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-.group-order-total strong {
+  border-bottom: none;
   color: var(--go-primary);
-  font-size: 1.6rem;
+  font-size: 1.25rem;
 }
-
-
-/* =========================================
-   FEEDBACK MESSAGES
-   ========================================= */
 
 .group-order-error,
 .group-order-success {
+  padding: 12px;
   margin: 12px 0;
-  padding: 14px 16px;
-  border: 1px solid;
   border-radius: 8px;
-  font-size: 0.875rem;
-  line-height: 1.5;
 }
 
 .group-order-error {
-  background: #fef2f2;
-  border-color: #fecaca;
+  background: #fee2e2;
   color: #991b1b;
 }
 
 .group-order-success {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
-  color: #166534;
+  background: #e6f3f1;
+  color: #00685e;
 }
-
-.group-order-hint {
-  color: var(--go-muted);
-  font-size: 0.875rem;
-}
-
-
-/* =========================================
-   CANCELLATION CONFIRMATION
-   ========================================= */
-
-.group-order-confirm {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-  padding: 16px;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  background: #fef2f2;
-}
-
-.group-order-confirm p {
-  width: 100%;
-  color: #991b1b;
-  font-weight: 600;
-}
-
-
-/* =========================================
-   MOBILE RESPONSIVE DESIGN
-   ========================================= */
 
 @media (max-width: 640px) {
-
   .group-orders-page {
-    padding: 16px 12px;
-  }
-
-  .group-orders-page h1 {
-    font-size: 1.6rem;
-  }
-
-  .group-order-card,
-  .group-order-guide {
-    padding: 16px;
-    margin-bottom: 16px;
+    padding: 12px;
   }
 
   .group-order-options,
   .group-order-menu {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: 1fr;
   }
 
-  .group-order-invite {
-    flex-direction: column;
-  }
-
-  .group-order-invite button {
-    width: 100%;
-  }
-
+  .group-order-invite,
   .group-order-cart-item {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 14px;
+    flex-direction: column;
+    align-items: stretch;
   }
-
-  .group-order-quantity {
-    justify-content: flex-start;
-  }
-
-  .group-order-item-actions button {
-    flex: 1;
-  }
-
-  .group-order-total {
-    font-size: 1rem;
-  }
-
-  .group-order-total strong {
-    font-size: 1.35rem;
-  }
-
-  .group-order-confirm button {
-    width: 100%;
-  }
-}
-
-
-/* =========================================
-   ACCESSIBILITY
-   ========================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-  .group-orders-page *,
-  .group-orders-page *::before,
-  .group-orders-page *::after {
-    transition: none;
-    animation: none;
-  }
-}
-
-/* =========================================
-   2417185: CAMPUS EATS THEME ALIGNMENT
-   ========================================= */
-
-.group-orders-page {
-  --go-primary: #00685e;
-  --go-primary-hover: #00534b;
-  --go-background: #ffffff;
-  --go-surface: #f5f6f8;
-  --go-border: #e2e8f0;
-  --go-text: #1e293b;
-  --go-muted: #64748b;
-}
-
-/* Fix primary button and link colours. */
-
-.group-orders-page .group-order-primary,
-.group-orders-page a.group-order-primary,
-.group-orders-page a.group-order-primary:visited {
-  background: var(--go-primary);
-  color: #ffffff;
-  text-decoration: none;
-}
-
-.group-orders-page .group-order-primary:hover:not(:disabled),
-.group-orders-page a.group-order-primary:hover {
-  background: var(--go-primary-hover);
-  color: #ffffff;
-}
-
-/* Match secondary buttons with CampusEats. */
-
-.group-orders-page .group-order-secondary,
-.group-orders-page a.group-order-secondary {
-  background: #ffffff;
-  color: var(--go-primary);
-  border-color: var(--go-border);
-  text-decoration: none;
-}
-
-.group-orders-page .group-order-secondary:hover:not(:disabled) {
-  background: #e6f3f1;
-  color: var(--go-primary);
-}
-
-/* Match status indicators. */
-
-.group-order-status.open {
-  background: #e6f3f1;
-  color: #00685e;
-}
-
-.group-order-success {
-  background: #e6f3f1;
-  border-color: #b3d9d4;
-  color: #00685e;
-}
-
-/* Match keyboard focus indicators. */
-
-.group-orders-page button:focus-visible,
-.group-orders-page a:focus-visible,
-.group-order-input:focus-visible {
-  outline-color: #00685e;
 }

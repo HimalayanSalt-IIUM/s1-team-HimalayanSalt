@@ -2,14 +2,30 @@ import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { Loading } from './Status.jsx'
 
-// Wrap routes that need a signed-in user. Guests are sent to /login,
-// and we remember where they were going so login can send them back.
 function ProtectedRoute() {
+  // Get the account and first-load status from the AuthProvider.
   const { user, loading } = useAuth()
+
+  // Remember the route the guest tried to visit.
   const location = useLocation()
 
-  if (loading) return <Loading />
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  // IMPORTANT: do not redirect while Firebase is still checking.
+  if (loading) {
+    return <Loading />
+  }
+
+  // Guest: send to login and remember the requested route.
+  if (!user) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location.pathname }}
+      />
+    )
+  }
+
+  // Signed-in account: render the protected child route.
   return <Outlet />
 }
 

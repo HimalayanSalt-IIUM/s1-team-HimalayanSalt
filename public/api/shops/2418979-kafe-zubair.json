@@ -1,0 +1,80 @@
+{
+    "id": "2418979-kafe-zubair",
+    "name": "Kafe Mahallah Zubair",
+    "location": "Mahallah Zubair, First Floor",
+    "openHours": "7:00 am - 10:00 pm",
+    "isOpen": true,
+    "menu": [
+        { 
+            "id": "2418979-zub-1", 
+            "name": "Chicken Shawarma", 
+            "description": "Chicken wrap with arabian spices", 
+            "price": 8, "category": "Arabian", 
+            "available": true,
+            "popular":  true 
+        },
+        { 
+            "id": "2418979-zub-2", 
+            "name": "Lamb Shawarma", 
+            "description": "Lamb Wrap with arabian spices", 
+            "price": 9, 
+            "category": "Arabian", 
+            "available": true,
+            "popular":  true 
+        },
+        { 
+            "id": "2418979-zub-3", 
+            "name": "Nasi Arab", 
+            "description": "Arabian basmathi rice with chicken mandy", 
+            "price": 12, 
+            "category": "Arabian", 
+            "available": true,
+            "popular":  true 
+        },
+        { 
+            "id": "2418979-zub-4", 
+            "name": "Mac and Cheese", 
+            "description": "All-time favourite cheesy pasta", 
+            "price": 5, 
+            "category": "Western", 
+            "available": true,
+            "popular":  true 
+        },
+        { 
+            "id": "2418979-zub-5", 
+            "name": "Carbonara", 
+            "description": "Creamy and tasty pasta", 
+            "price": 6, 
+            "category": "Western", 
+            "available": true,
+            "popular":  true
+        },
+        { 
+            "id": "2418979-zub-6", 
+            "name": "Chicken Tenders", 
+            "description": "Boneless chicken with tartar sauce", 
+            "price": 10, 
+            "category": "Western", 
+            "available": true,
+            "popular":  true 
+        },
+        { 
+            "id": "2418979-zub-7", 
+            "name": "Ice Lemon Tea", 
+            "description": "Refreshing lemon tea with ice included", 
+            "price": 2.5, 
+            "category": "Drinks", 
+            "available": true,
+            "popular":  true
+        },
+        { 
+            "id": "2418979-zub-8", 
+            "name": "Ice Honey Lemon", 
+            "description": "Refreshing honey lemon with ice included", 
+            "price": 2.5, 
+            "category": "Drinks", 
+            "available": false,
+            "popular":  true
+        }
+    ]
+  }

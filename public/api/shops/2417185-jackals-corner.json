@@ -1,0 +1,100 @@
+﻿{
+    "id":  "2417185-jackals-corner",
+    "name":  "Jackal\u0027s Corner",
+    "location":  "Nilai, Negeri Sembilan",
+    "openHours":  "8:00 am - 10:00 pm",
+    "isOpen":  true,
+    "menu":  [
+                 {
+                     "id":  "2417185-jc-1",
+                     "name":  "Jackal\u0027s Signature Chicken Chop",
+                     "description":  "Grilled chicken chop served with black pepper sauce, fries and coleslaw",
+                     "price":  15.9,
+                     "category":  "Western",
+                     "available":  true,
+                     "popular":  true,
+                     "special":  true
+                 },
+                 {
+                     "id":  "2417185-jc-2",
+                     "name":  "Classic Beef Burger",
+                     "description":  "Juicy beef patty with cheese, lettuce, tomato and special sauce",
+                     "price":  13.9,
+                     "category":  "Western",
+                     "available":  true,
+                     "popular":  true
+                 },
+                 {
+                     "id":  "2417185-jc-3",
+                     "name":  "Creamy Chicken Carbonara",
+                     "description":  "Spaghetti served with creamy carbonara sauce and grilled chicken",
+                     "price":  14.9,
+                     "category":  "Pasta",
+                     "available":  true,
+                     "popular":  true
+                 },
+                 {
+                     "id":  "2417185-jc-4",
+                     "name":  "Spaghetti Aglio Olio",
+                     "description":  "Spaghetti tossed with garlic, olive oil, chili flakes and mushrooms",
+                     "price":  12.9,
+                     "category":  "Pasta",
+                     "available":  true,
+                     "popular":  false
+                 },
+                 {
+                     "id":  "2417185-jc-5",
+                     "name":  "Jackal\u0027s Special Fried Rice",
+                     "description":  "Signature fried rice served with fried chicken, egg and sambal",
+                     "price":  9.5,
+                     "category":  "Rice",
+                     "available":  true,
+                     "popular":  true
+                 },
+                 {
+                     "id":  "2417185-jc-6",
+                     "name":  "Buttermilk Chicken Rice",
+                     "description":  "Crispy chicken coated in creamy buttermilk sauce served with rice",
+                     "price":  11.9,
+                     "category":  "Rice",
+                     "available":  true,
+                     "popular":  false
+                 },
+                 {
+                     "id":  "2417185-jc-7",
+                     "name":  "Iced Cafe Latte",
+                     "description":  "Fresh espresso mixed with chilled milk and served over ice",
+                     "price":  8,
+                     "category":  "Drinks",
+                     "available":  true,
+                     "popular":  true
+                 },
+                 {
+                     "id":  "2417185-jc-8",
+                     "name":  "Chocolate Frappe",
+                     "description":  "Blended chocolate drink topped with whipped cream",
+                     "price":  10.5,
+                     "category":  "Drinks",
+                     "available":  true,
+                     "popular":  false
+                 },
+                 {
+                     "id":  "2417185-jc-9",
+                     "name":  "Iced Lemon Tea",
+                     "description":  "Refreshing black tea with fresh lemon and ice",
+                     "price":  5,
+                     "category":  "Drinks",
+                     "available":  true,
+                     "popular":  false
+                 },
+                 {
+                     "id":  "2417185-jc-10",
+                     "name":  "Chocolate Brownie",
+                     "description":  "Rich chocolate brownie served with vanilla ice cream",
+                     "price":  7.5,
+                     "category":  "Desserts",
+                     "available":  true,
+                     "popular":  true
+                 }
+             ]
+}

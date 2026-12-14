@@ -2,7 +2,7 @@
 
 This document records the use of AI tools during the development of the CampusEats group project.
 
-## Entry 001 — Shared Base Application Migration
+## Entry 001 - Shared Base Application Migration
 
 - **Name:** Majdi
 - **Matric Number:** 2417185
@@ -47,3 +47,36 @@ Full role-based security testing and individual feature integration are still pe
 ---
 
 Each group member must add their own AI usage entries for their individual contributions.
+
+## Entry 002 - Shop Integration and Reusable Importer
+
+- **Name:** Majdi
+- **Matric Number:** 2417185
+- **Date:** 14 December 2026
+- **AI Tool:** ChatGPT
+- **Branch:** `shop-2417185`
+
+### Purpose
+
+To integrate Jackal's Corner into the shared CampusEats application and develop a reusable shop importer for all group members.
+
+### AI Assistance
+
+- Guided the extraction of existing shop and menu data.
+- Assisted in developing the reusable shop importer.
+- Updated the SeedPage to support individual JSON files.
+- Added shop ownership and duplicate prevention checks.
+- Reviewed admin-only route protection.
+- Guided Firestore integration and end-to-end order testing.
+
+### Human Verification
+
+- Imported Jackal's Corner with 10 menu items.
+- Assigned the correct vendor owner.
+- Approved the shop through the admin dashboard.
+- Tested vendor dashboard and menu management.
+- Completed all eight end-to-end ordering checks.
+
+### Remaining Limitations
+
+Full unauthorized-access testing and automated shop importer tests are still pending.

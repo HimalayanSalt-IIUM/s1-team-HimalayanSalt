@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && userDoc().role == 'admin';
+    }
+
+    function isVendorOwner(vendorData) {
+      return isSignedIn() && vendorData.ownerId == request.auth.uid;
+    }
+
+    function validHalalStatus(status) {
+      return status in ['certified', 'muslim-owned', 'non-halal', 'unspecified'];
+    }
+
+    function validDietaryUpdate() {
+      let d = request.resource.data;
+      return (!('halalStatus' in d) || validHalalStatus(d.halalStatus))
+        && (!('allergens' in d) || d.allergens is list);
+    }
+
+    match /vendors/{vendorId} {
+      allow read: if true;
+
+      allow update: if (isAdmin() || isVendorOwner(resource.data))
+        && validDietaryUpdate();
+
+      match /menuItems/{itemId} {
+        allow read: if true;
+
+        allow update: if (isAdmin() || isVendorOwner(get(/databases/$(database)/documents/vendors/$(vendorId)).data))
+          && validDietaryUpdate();
+      }
+    }
+  }
+}

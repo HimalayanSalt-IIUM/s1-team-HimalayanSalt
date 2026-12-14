@@ -124,7 +124,7 @@ function App() {
                   element={<BecomeVendorPage />}
                 />
 
-              
+              </Route>
 
               {/* VENDOR-ONLY ROUTES */}
               <Route element={<RoleRoute roles={['vendor']} />}>
@@ -135,16 +135,13 @@ function App() {
                   element={<DashboardPage />}
                 />
 
-              </Route>
-
-              </Route>
-              
                 {/* Vendor Insights · 2411761 */}
                 <Route
                   path="insights"
                   element={<InsightsPage />}
                 />
 
+              </Route>
               {/* ADMIN-ONLY ROUTES */}
               <Route element={<RoleRoute roles={['admin']} />}>
 

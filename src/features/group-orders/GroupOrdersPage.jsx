@@ -4,294 +4,110 @@
 // Matric Number: 2417185
 
 import { useState } from 'react'
-import {
-  Link,
-  useNavigate,
-  useSearchParams,
-} from 'react-router'
-
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import {
   createGroupOrder,
   joinGroupOrder,
 } from './groupOrdersService.js'
 
-
 export default function GroupOrdersPage() {
-
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const shopId = params.get('shopId')
 
-  const [searchParams] = useSearchParams()
-
-  // Get the selected restaurant from the URL.
-  const shopId = searchParams.get('shopId')
-
-  const [invitationCode, setInvitationCode] =
-    useState('')
-
-  const [busy, setBusy] = useState(null)
-
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-
-  // Create a new group order.
-  async function handleCreateGroup() {
-
-    if (!shopId || busy) {
-      return
-    }
-
-    setBusy('create')
+  async function handleCreate() {
+    setBusy(true)
     setError('')
 
     try {
-
-      const groupId = await createGroupOrder(
-        shopId
-      )
-
-      // Open the newly created group room.
+      const groupId = await createGroupOrder(shopId)
       navigate(`/group-orders/${groupId}`)
-
     } catch (err) {
-
-      setError(
-        err.message ||
-        'Unable to create the group order.'
-      )
-
+      setError(err.message)
     } finally {
-
-      setBusy(null)
+      setBusy(false)
     }
   }
 
-
-  // Join an existing group order.
-  async function handleJoinGroup(event) {
-
+  async function handleJoin(event) {
     event.preventDefault()
-
-    if (busy) {
-      return
-    }
-
-    const code = invitationCode
-      .trim()
-      .toUpperCase()
-
-    if (!/^[A-F0-9]{32}$/.test(code)) {
-
-      setError(
-        'Please enter a valid invitation code.'
-      )
-
-      return
-    }
-
-    setBusy('join')
+    setBusy(true)
     setError('')
 
     try {
-
-      const groupId = await joinGroupOrder(
-        code
-      )
-
-      // Open the joined group room.
+      const groupId = await joinGroupOrder(code)
       navigate(`/group-orders/${groupId}`)
-
     } catch (err) {
-
-      setError(
-        err.message ||
-        'Unable to join this group order.'
-      )
-
+      setError(err.message)
     } finally {
-
-      setBusy(null)
+      setBusy(false)
     }
   }
-
 
   return (
+    <section className="group-orders-page">
+      <Link to="/">← Back to vendors</Link>
 
-    <main className="group-orders-page">
-
-      <header className="group-orders-header">
-
-        <Link to="/">
-          Back to restaurants
-        </Link>
-
-        <h1>Group Orders</h1>
-
-        <p>
-          Order together, share your cart,
-          and split the total with your friends.
-        </p>
-
-      </header>
-
-
-      {/* Display operation errors. */}
+      <h1>Group Orders</h1>
+      <p>Order food together with your friends.</p>
 
       {error && (
-
-        <div
-          className="group-order-error"
-          role="alert"
-        >
+        <p className="group-order-error" role="alert">
           {error}
-        </div>
-
+        </p>
       )}
 
-
       <div className="group-order-options">
-
-
-        {/* Create a new group. */}
-
-        <section className="group-order-card">
-
-          <h2>Create a Group</h2>
-
-          <p>
-            Start a group order and invite your
-            friends to add their own food.
-          </p>
+        <div className="group-order-card">
+          <h2>Create Group</h2>
+          <p>Start an order and invite your friends.</p>
 
           {shopId ? (
-
             <button
-              type="button"
               className="group-order-primary"
-              disabled={Boolean(busy)}
-              onClick={handleCreateGroup}
+              onClick={handleCreate}
+              disabled={busy}
             >
-
-              {busy === 'create'
-                ? 'Creating group...'
-                : 'Create Group Order'}
-
+              Create Group
             </button>
-
           ) : (
-
-            <>
-
-              <p className="group-order-hint">
-                Select a restaurant before
-                creating a group order.
-              </p>
-
-              <Link
-                to="/"
-                className="group-order-primary"
-              >
-                Browse Restaurants
-              </Link>
-
-            </>
-
+            <Link to="/" className="group-order-primary">
+              Choose Restaurant
+            </Link>
           )}
+        </div>
 
-        </section>
+        <div className="group-order-card">
+          <h2>Join Group</h2>
 
-
-        {/* Join an existing group. */}
-
-        <section className="group-order-card">
-
-          <h2>Join a Group</h2>
-
-          <p>
-            Enter the invitation code shared
-            by your friend.
-          </p>
-
-          <form onSubmit={handleJoinGroup}>
-
-            <label htmlFor="invitation-code">
-
+          <form onSubmit={handleJoin}>
+            <label htmlFor="group-code">
               Invitation Code
-
             </label>
 
             <input
-              id="invitation-code"
+              id="group-code"
               className="group-order-input"
-              type="text"
-              value={invitationCode}
-              onChange={(event) =>
-                setInvitationCode(
-                  event.target.value.toUpperCase()
-                )
-              }
-              placeholder="Paste invitation code"
-              maxLength={32}
-              autoComplete="off"
-              spellCheck={false}
-              disabled={Boolean(busy)}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="Enter group code"
               required
+              disabled={busy}
             />
 
             <button
-              type="submit"
               className="group-order-primary"
-              disabled={
-                Boolean(busy) ||
-                !invitationCode.trim()
-              }
+              disabled={busy || !code.trim()}
             >
-
-              {busy === 'join'
-                ? 'Joining group...'
-                : 'Join Group Order'}
-
+              Join Group
             </button>
-
           </form>
-
-        </section>
-
+        </div>
       </div>
-
-
-      {/* Explain the group ordering process. */}
-
-      <section className="group-order-guide">
-
-        <h2>How It Works</h2>
-
-        <ol>
-
-          <li>
-            Choose a restaurant and create a group.
-          </li>
-
-          <li>
-            Share the invitation code with friends.
-          </li>
-
-          <li>
-            Everyone adds their own food.
-          </li>
-
-          <li>
-            Review individual subtotals
-            and the group total.
-          </li>
-
-          <li>
-            The host submits the combined order.
-          </li>
-
-        </ol>
-
-      </section>
-
-    </main>
+    </section>
   )
 }

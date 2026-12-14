@@ -1,34 +1,96 @@
+
 import { Link, useParams } from 'react-router'
-import { useVendors } from '../hooks/useVendors.js'
 import MenuList from '../components/MenuList.jsx'
+import DailySpecial from '../components/DailySpecial.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
+import { useVendor } from '../hooks/useVendor.js'
 
-// The :id part of /vendor/:id arrives through useParams().
-function VendorPage() {
+// VendorPage displays one restaurant and its live menu.
+export default function VendorPage() {
+
+  // Get the restaurant ID from the URL.
   const { id } = useParams()
-  const { vendors, loading, error, reload } = useVendors()
 
-  if (loading) return <Loading />
-  if (error) return <ErrorMessage message={error} onRetry={reload} />
+  // Load the restaurant and its menu from Firestore.
+  const { vendor, menu, loading, error } = useVendor(id)
 
-  const vendor = vendors.find((v) => v.id === id)
+  // Display a loading indicator.
+  if (loading) {
+    return <Loading />
+  }
+
+  // Display any Firestore errors.
+  if (error) {
+    return (
+      <ErrorMessage
+        message={error}
+        onRetry={() => window.location.reload()}
+      />
+    )
+  }
+
+  // Handle an invalid restaurant ID.
   if (!vendor) {
     return (
       <section>
         <h2 className="section-title">Vendor not found</h2>
-        <p className="muted">There is no vendor called “{id}”. <Link to="/">Back to vendors</Link></p>
+
+        <p className="muted">
+          The requested restaurant does not exist.
+        </p>
+
+        <Link to="/">Back to vendors</Link>
       </section>
     )
   }
 
+  // Attach vendor details to every menu item.
+  // This allows the cart to identify the restaurant.
+  //
+  // WEEK 7: Include the vendor owner's Firebase UID
+  // so that orders appear in the correct vendor dashboard.
+  const items = menu.map((item) => ({
+    ...item,
+    vendorId: vendor.id,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+  }))
+
+  // Find the Daily Special using the Firestore special field.
+  // The special item also contains the vendor ownership information.
+  const specialItem = items.find(
+    (item) => item.special === true
+  )
+
   return (
     <section>
-      <p><Link to="/">← All vendors</Link></p>
-      <h2 className="section-title">{vendor.name}</h2>
-      <p className="muted">{vendor.location} · {vendor.openHours}</p>
-      <MenuList items={vendor.menu} />
+
+      {/* Navigation back to all restaurants. */}
+      <p>
+        <Link to="/">← All vendors</Link>
+      </p>
+
+      {/* Display restaurant information. */}
+      <h2 className="section-title">
+        {vendor.name}
+      </h2>
+
+      <p className="muted">
+        {vendor.location} · {vendor.openHours}
+      </p>
+
+      {/* Display the Daily Special using Firestore Timestamp. */}
+      {specialItem && (
+        <DailySpecial item={specialItem} />
+      )}
+
+      {/* Display the live Firestore menu. */}
+      <h2 className="section-title">
+        Menu
+      </h2>
+
+      <MenuList items={items} />
+
     </section>
   )
 }
-
-export default VendorPage

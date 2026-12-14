@@ -1,3 +1,11 @@
+/* =====================================================================
+   CampusEats starter CSS (BICS 3301): complete, Weeks 1 to 11
+   Paste ALL of this into src/index.css once, in Week 1, and leave it.
+   Rules for later weeks (cart, forms, login, dashboard, offline banner…)
+   do nothing until you build the components that use them.
+   You do not need to write CSS in this course; focus on React.
+   ===================================================================== */
+
 :root {
   --green: #00685e;
   --green-light: #e6f2f0;
@@ -107,3 +115,616 @@ a.card:hover { border-color: var(--green-light); }
 .btn-outline { background: #fff; color: var(--green); border: 1px solid var(--green); margin-top: 0.5rem; }
 .user-name { opacity: 0.9; font-size: 0.9rem; }
 .nav { align-items: center; }
+
+/* Week 6 additions */
+.status-steps { display: flex; gap: 0.4rem; list-style: none; padding: 0; margin: 0.5rem 0 0; flex-wrap: wrap; }
+.status-steps li { padding: 0.15rem 0.6rem; border-radius: 999px; background: #eef0f3; color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.status-steps li.done { background: var(--green); color: #fff; }
+
+/* Week 7 additions */
+.row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.btn-small { width: auto; padding: 0.4rem 0.8rem; }
+.dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-top: 1rem; align-items: start; }
+@media (max-width: 720px) { .dash-grid { grid-template-columns: 1fr; } }
+.photo { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 0.5rem; }
+
+/* Week 10: service worker messages */
+.toast {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 10;
+  display: flex; align-items: center; gap: 0.75rem;
+  background: #12302d; color: #fff; padding: 0.75rem 1rem;
+  border-radius: var(--radius); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+.toast button { background: #e8a33d; color: #12302d; border: 0; border-radius: 8px; padding: 0.4rem 0.8rem; font-weight: 600; cursor: pointer; }
+.toast button.link-dark { background: transparent; color: #bfd8d5; text-decoration: underline; }
+
+/* Week 11: offline-first */
+.offline-banner {
+  background: #fff4e0; color: #7a4b00; border-bottom: 1px solid #f0d6a8;
+  padding: 0.6rem 1.5rem; text-align: center; font-size: 0.95rem;
+}
+.pending-badge {
+  display: inline-block; margin: 0.25rem 0; padding: 0.15rem 0.6rem;
+  background: #fff4e0; color: #7a4b00; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+}
+
+/* Week 9: an installable app must fit a phone screen */
+@media (max-width: 640px) {
+  .header { flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 1rem; }
+  .nav { flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.95rem; }
+  .container { padding: 1rem; }
+}
+
+
+/* Lab 3: Cart and checkout */
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: #fff;
+  cursor: pointer;
+}
+
+.link.danger {
+  color: #b3261e;
+  font-size: 0.9rem;
+}
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cart-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e4e7eb;
+}
+
+.cart-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qty button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #c5cbd3;
+  background: #fff;
+  cursor: pointer;
+}
+
+.line-total {
+  font-weight: 600;
+  margin: 0;
+}
+
+.cart-total {
+  text-align: right;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 1rem 0 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.form input,
+.form select {
+  padding: 0.5rem;
+  border: 1px solid #c5cbd3;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.field-error {
+  color: #b3261e;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.error {
+  border-left: 4px solid #b3261e;
+}
+
+
+/* B6: Daily Special Countdown */
+
+.daily-special {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  background-color: #fffbeb;
+}
+
+.daily-special h2 {
+  color: #92400e;
+  margin-bottom: 0.5rem;
+}
+
+.daily-special h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+}
+
+.special-timer {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #b45309;
+  margin-top: 1rem;
+}
+
+.special-expired {
+  font-weight: bold;
+  color: #b3261e;
+  margin-top: 1rem;
+}
+
+
+/* Week 6: Order status tracker */
+
+.status-steps {
+  display: flex;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.status-steps li {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #eef0f3;
+  font-size: 0.8rem;
+}
+
+.status-steps li.done {
+  background: var(--green);
+  color: #fff;
+}
+
+
+/* Week 6: Order actions */
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+
+.order-actions input {
+  width: auto;
+}
+
+.btn-small {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+
+/* =========================================
+   WEEK 7 B3: VENDOR DASHBOARD
+   ========================================= */
+
+.vendor-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Restaurant information card */
+
+.dashboard-shop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dashboard-shop h3 {
+  margin: 0;
+}
+
+.dashboard-shop p {
+  margin: 0;
+}
+
+/* Shop open/close checkbox */
+
+.shop-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.shop-toggle input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #15803d;
+  cursor: pointer;
+}
+
+/* Dashboard two-column layout */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.dashboard-grid > .card {
+  min-width: 0;
+  padding: 1.25rem;
+}
+
+.dashboard-grid h3 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.dashboard-grid h4 {
+  margin: 1rem 0 0.75rem;
+}
+
+/* Incoming orders and menu items */
+
+.dashboard-grid .cart-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dashboard-grid .cart-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-grid .cart-line p {
+  margin: 0;
+}
+
+.dashboard-grid .cart-name {
+  font-weight: 600;
+}
+
+.dashboard-grid .price {
+  font-weight: 700;
+}
+
+/* Menu management form */
+
+.dashboard-grid .form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.dashboard-grid .form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-weight: 500;
+}
+
+.dashboard-grid .form input,
+.dashboard-grid .form textarea,
+.dashboard-grid .form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.dashboard-grid .form textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.dashboard-grid .form input:focus,
+.dashboard-grid .form textarea:focus {
+  outline: 2px solid #16a34a;
+  outline-offset: 1px;
+}
+
+/* Availability and delete buttons */
+
+.menu-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.dashboard-grid .btn-small {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+/* Delete button */
+
+.menu-actions button:last-child {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.menu-actions button:last-child:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* Disabled buttons */
+
+.vendor-dashboard button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Error messages */
+
+.vendor-dashboard .field-error {
+  color: #dc2626;
+  font-size: 0.875rem;
+}
+
+/* Panel separator */
+
+.dashboard-grid hr {
+  border: 0;
+  border-top: 1px solid #d1d5db;
+  margin: 1.5rem 0;
+}
+
+/* Tablet and mobile layout */
+
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-grid > .card {
+    padding: 1rem;
+  }
+}
+
+/* Small mobile screens */
+
+@media (max-width: 480px) {
+  .vendor-dashboard {
+    gap: 0.85rem;
+  }
+
+  .dashboard-grid {
+    gap: 0.85rem;
+  }
+
+  .menu-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .menu-actions button,
+  .dashboard-grid .cart-line > button {
+    width: 100%;
+  }
+}
+
+
+/* =========================================
+   WEEK 7 B6: DAILY SPECIAL MANAGER
+   ========================================= */
+
+.special-manager {
+  padding: 1.25rem;
+  min-width: 0;
+}
+
+.special-manager h3 {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+/* Current Daily Special card */
+
+.current-special {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-left: 4px solid #16a34a;
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 1rem 0;
+  color: #14532d;
+}
+
+.current-special h4 {
+  margin: 0 0 0.75rem;
+}
+
+.current-special p {
+  margin: 0.4rem 0;
+}
+
+.current-special .cart-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.current-special .price {
+  font-weight: 700;
+  color: #15803d;
+}
+
+.current-special .muted {
+  color: #166534;
+}
+
+/* Daily Special form */
+
+.special-manager .form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.special-manager .form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+.special-manager .form select,
+.special-manager .form input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.special-manager .form select:focus,
+.special-manager .form input:focus {
+  outline: 2px solid #16a34a;
+  outline-offset: 1px;
+}
+
+/* Edit and clear buttons */
+
+.special-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.special-actions .special-clear {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.special-actions .special-clear:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* Successful operation message */
+
+.special-success {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Error message */
+
+.special-manager .field-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+}
+
+/* Divider */
+
+.special-manager hr {
+  border: 0;
+  border-top: 1px solid #d1d5db;
+  margin: 1.25rem 0;
+}
+
+/* Disabled controls */
+
+.special-manager button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive layout */
+
+@media (min-width: 769px) {
+  .special-manager .form {
+    max-width: 650px;
+  }
+}
+
+@media (max-width: 480px) {
+  .special-manager {
+    padding: 1rem;
+  }
+
+  .special-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .special-actions button {
+    width: 100%;
+  }
+
+  .special-manager .form button {
+    width: 100%;
+  }
+}

@@ -84,6 +84,45 @@ export default function VendorPage() {
         {vendor.location} · {vendor.openHours}
       </p>
 
+      {/* 2417185: Group Orders feature.
+          Available for every approved restaurant. */}
+      {vendor.approved === true && (
+
+        <section className="group-orders-page">
+
+          <div className="group-order-card">
+
+            <h2>Order Together</h2>
+
+            <p>
+              Create a group order, invite your friends,
+              and combine everyone's food into one order.
+            </p>
+
+            <Link
+              to={
+                `/group-orders?shopId=${encodeURIComponent(vendor.id)}`
+              }
+              className="group-order-primary"
+            >
+              Start Group Order
+            </Link>
+
+            {' '}
+
+            <Link
+              to="/group-orders"
+              className="group-order-secondary"
+            >
+              Join a Group
+            </Link>
+
+          </div>
+
+        </section>
+
+      )}
+
       {/* Display the Daily Special using Firestore Timestamp. */}
       {specialItem && (
         <DailySpecial item={specialItem} />

@@ -1,3 +1,4 @@
+
 import { lazy } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router'
 
@@ -31,6 +32,9 @@ import RegisterPage from './pages/RegisterPage.jsx'
 // Week 7: Import vendor application page.
 import BecomeVendorPage from './pages/BecomeVendorPage.jsx'
 
+// 2417185: Group Orders feature styling.
+import './features/group-orders/group-orders.css'
+
 // WEEK 8 B1: Lazy load rarely used pages.
 // These pages are downloaded only when they are needed.
 const DashboardPage = lazy(
@@ -43,6 +47,19 @@ const AdminPage = lazy(
 
 const SeedPage = lazy(
   () => import('./pages/SeedPage.jsx')
+)
+
+// 2417185: Lazy load Group Orders pages.
+const GroupOrdersPage = lazy(
+  () => import(
+    './features/group-orders/GroupOrdersPage.jsx'
+  )
+)
+
+const GroupOrderRoom = lazy(
+  () => import(
+    './features/group-orders/GroupOrderRoom.jsx'
+  )
 )
 
 // Main CampusEats application component.
@@ -117,6 +134,18 @@ function App() {
                 <Route
                   path="become-vendor"
                   element={<BecomeVendorPage />}
+                />
+
+                {/* 2417185: Create or join a group order. */}
+                <Route
+                  path="group-orders"
+                  element={<GroupOrdersPage />}
+                />
+
+                {/* 2417185: Real-time Group Order Room. */}
+                <Route
+                  path="group-orders/:groupId"
+                  element={<GroupOrderRoom />}
                 />
 
               </Route>

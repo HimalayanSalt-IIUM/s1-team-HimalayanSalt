@@ -14,24 +14,20 @@ import {
 import { db, auth } from '../../firebase.js'
 
 import { useGroupOrder } from './useGroupOrder.js'
+import { addGroupItem } from './groupOrdersService.js'
+import { formatCurrency } from './groupOrdersUtils.js'
 
-import {
-  addGroupItem,
-} from './groupOrdersService.js'
-
-import {
-  formatCurrency,
-} from './groupOrdersUtils.js'
+import GroupCart from './GroupCart.jsx'
 
 
 export default function GroupOrderRoom() {
 
   const { groupId } = useParams()
-
-  // This page will be placed inside ProtectedRoute.
   const userUid = auth.currentUser?.uid
 
   // Retrieve real-time group information.
+  const orderState = useGroupOrder(groupId, userUid)
+
   const {
     group,
     members,
@@ -43,23 +39,16 @@ export default function GroupOrderRoom() {
     isSubmitted,
     isCancelled,
     canEditCart,
-    mySubtotal,
-    groupTotal,
-    totalQuantity,
     memberCount,
-  } = useGroupOrder(groupId, userUid)
+  } = orderState
 
 
   // Restaurant menu state.
-  const [menuSnapshot, setMenuSnapshot] =
-    useState(null)
+  const [menuSnapshot, setMenuSnapshot] = useState(null)
 
   // Operation state.
   const [busy, setBusy] = useState(null)
-
-  const [actionError, setActionError] =
-    useState('')
-
+  const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
 
   const shopId = group?.shopId
@@ -68,7 +57,7 @@ export default function GroupOrderRoom() {
   // Subscribe to the selected restaurant menu.
   useEffect(() => {
 
-    if (!shopId || !userUid || error) {
+    if (!shopId || !userUid || error || !isOpen) {
       return
     }
 
@@ -80,7 +69,6 @@ export default function GroupOrderRoom() {
     )
 
     const unsubscribe = onSnapshot(
-
       menuRef,
 
       (snapshot) => {
@@ -93,9 +81,7 @@ export default function GroupOrderRoom() {
         )
 
         menu.sort((a, b) =>
-          String(a.name).localeCompare(
-            String(b.name)
-          )
+          String(a.name).localeCompare(String(b.name))
         )
 
         setMenuSnapshot({
@@ -121,7 +107,7 @@ export default function GroupOrderRoom() {
 
     return unsubscribe
 
-  }, [shopId, userUid, error])
+  }, [shopId, userUid, error, isOpen])
 
 
   // Prevent an old restaurant menu from appearing.
@@ -134,8 +120,7 @@ export default function GroupOrderRoom() {
   const menu = currentMenu?.menu ?? []
 
   const menuLoading =
-    Boolean(shopId) &&
-    !currentMenu
+    Boolean(shopId) && !currentMenu
 
   const menuError = currentMenu?.error
 
@@ -148,9 +133,7 @@ export default function GroupOrderRoom() {
 
     try {
 
-      await navigator.clipboard.writeText(
-        groupId
-      )
+      await navigator.clipboard.writeText(groupId)
 
       setNotice('Invitation code copied.')
 
@@ -177,18 +160,14 @@ export default function GroupOrderRoom() {
 
     try {
 
-      await addGroupItem(
-        groupId,
-        menuItemId
-      )
+      await addGroupItem(groupId, menuItemId)
 
       setNotice('Item added to your group cart.')
 
     } catch (err) {
 
       setActionError(
-        err.message ||
-        'Unable to add this item.'
+        err.message || 'Unable to add this item.'
       )
 
     } finally {
@@ -202,7 +181,6 @@ export default function GroupOrderRoom() {
   if (!userUid) {
 
     return (
-
       <main className="group-orders-page">
 
         <h1>Group Orders</h1>
@@ -222,7 +200,6 @@ export default function GroupOrderRoom() {
   if (loading) {
 
     return (
-
       <main className="group-orders-page">
 
         <p role="status">
@@ -238,7 +215,6 @@ export default function GroupOrderRoom() {
   if (error || !group) {
 
     return (
-
       <main className="group-orders-page">
 
         <h1>Group Orders</h1>
@@ -247,9 +223,7 @@ export default function GroupOrderRoom() {
           className="group-order-error"
           role="alert"
         >
-
           {error || 'Group order not found.'}
-
         </div>
 
         <Link
@@ -284,9 +258,7 @@ export default function GroupOrderRoom() {
         <div className="group-order-meta">
 
           <span
-            className={
-              `group-order-status ${group.status}`
-            }
+            className={`group-order-status ${group.status}`}
           >
             {group.status.toUpperCase()}
           </span>
@@ -304,7 +276,7 @@ export default function GroupOrderRoom() {
       </header>
 
 
-      {/* GROUP STATUS MESSAGES */}
+      {/* SUBMITTED GROUP STATUS */}
 
       {isSubmitted && (
 
@@ -318,11 +290,7 @@ export default function GroupOrderRoom() {
           </p>
 
           {group.orderId && (
-
-            <p>
-              Order ID: {group.orderId}
-            </p>
-
+            <p>Order ID: {group.orderId}</p>
           )}
 
           {isHost && (
@@ -340,6 +308,8 @@ export default function GroupOrderRoom() {
 
       )}
 
+
+      {/* CANCELLED GROUP STATUS */}
 
       {isCancelled && (
 
@@ -369,7 +339,6 @@ export default function GroupOrderRoom() {
         </div>
 
       )}
-
 
       {notice && (
 
@@ -449,9 +418,7 @@ export default function GroupOrderRoom() {
                 </strong>
 
                 {member.uid === userUid && (
-
                   <span> (You)</span>
-
                 )}
 
               </div>
@@ -486,7 +453,6 @@ export default function GroupOrderRoom() {
             own group cart.
           </p>
 
-
           {menuLoading && (
 
             <p role="status">
@@ -494,7 +460,6 @@ export default function GroupOrderRoom() {
             </p>
 
           )}
-
 
           {menuError && (
 
@@ -507,17 +472,13 @@ export default function GroupOrderRoom() {
 
           )}
 
-
           {!menuLoading &&
             !menuError &&
             menu.length === 0 && (
 
-              <p>
-                No menu items available.
-              </p>
+              <p>No menu items available.</p>
 
           )}
-
 
           <div className="group-order-menu">
 
@@ -549,9 +510,7 @@ export default function GroupOrderRoom() {
                     <h3>{item.name}</h3>
 
                     {item.description && (
-
                       <p>{item.description}</p>
-
                     )}
 
                     <strong>
@@ -565,15 +524,12 @@ export default function GroupOrderRoom() {
                     {myQuantity > 0 && (
 
                       <p className="group-order-hint">
-
                         In your cart: {myQuantity}
-
                       </p>
 
                     )}
 
                   </div>
-
 
                   <button
                     type="button"
@@ -611,65 +567,14 @@ export default function GroupOrderRoom() {
       )}
 
 
-      {/* GROUP ORDER SUMMARY */}
+      {/* SHARED CART AND CHECKOUT */}
 
-      <section className="group-order-card">
-
-        <h2>Group Order Summary</h2>
-
-        <div className="group-order-summary">
-
-          <div className="group-order-summary-row">
-
-            <span>Your Subtotal</span>
-
-            <strong>
-              {formatCurrency(mySubtotal)}
-            </strong>
-
-          </div>
-
-
-          <div className="group-order-summary-row">
-
-            <span>Total Food Quantity</span>
-
-            <strong>
-              {totalQuantity}
-            </strong>
-
-          </div>
-
-
-          <div
-            className={
-              'group-order-summary-row group-order-total'
-            }
-          >
-
-            <span>Group Total</span>
-
-            <strong>
-              {formatCurrency(groupTotal)}
-            </strong>
-
-          </div>
-
-        </div>
-
-        {isOpen && (
-
-          <p className="group-order-hint">
-
-            {isHost
-              ? 'You are responsible for submitting the group order.'
-              : 'Only the host can submit the group order.'}
-
-          </p>
-
-        )}
-
-      </section>
+      <GroupCart
+        key={`${groupId}:${userUid}`}
+        groupId={groupId}
+        userUid={userUid}
+        orderState={orderState}
+      />
 
     </main>
   )

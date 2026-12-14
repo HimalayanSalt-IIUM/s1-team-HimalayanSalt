@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { useSubscription } from '../hooks/useSubscription.js'
 
@@ -161,6 +162,13 @@ export default function DashboardPage() {
           Shop is open
 
         </label>
+
+        {/* Vendor Insights · 2411761 */}
+        <p>
+          <Link to="/insights" className="btn">
+            View insights
+          </Link>
+        </p>
 
         {/* Display errors from restaurant updates. */}
         {actionError && (

@@ -148,6 +148,13 @@ service cloud.firestore {
 
       // Orders can only be read by their student,
       // assigned vendor owner or an admin.
+            //
+      // ── Vendor Insights · 2411761 ──
+      // The insights page reads only this vendor's orders, using
+      // where('vendorOwnerUid', '==', uid). This rule lets a vendor
+      // read an order only when vendorOwnerUid is their own uid,
+      // so the query must filter on it or Firestore refuses it.
+      
       allow read: if signedIn()
         && (
           resource.data.studentUid == request.auth.uid

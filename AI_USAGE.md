@@ -109,3 +109,29 @@ To build the Ratings and Reviews feature. After an order is collected, the stude
 ### Remaining Limitations
 
 The `reviews` rules have not yet been tested in the Firebase Rules Playground or emulator. Guests who are not signed in cannot read reviews. Reviews cannot be edited or deleted by students.
+
+## Entry 004 - Vendor Insights Feature
+
+- **Name:** Izzat Rosli
+- **Matric Number:** 2411761
+- **Date:** 15 December 2026
+- **AI Tool:** Claude Code
+- **Branch:** `feature-vendor-insights`
+
+### Purpose
+
+To build the Vendor Insights feature. A shop's vendor opens a vendor-only Insights page and sees, for Today, the last 7 days or all time, the number of orders, total sales, items sold, the top 5 best sellers and the busiest pickup hours. It reads only the vendor's own orders, and the numbers update live.
+
+### AI Assistance
+
+- Helped plan the feature: a separate `/insights` page that works out the numbers in the browser from the vendor's existing orders, with no new Firestore data.
+- Supplied the code and tests for each step, which I pasted in, ran and committed myself one task at a time: `insightsLogic.js`, `useVendorInsights.js`, `InsightsPage.jsx`, `insights.css`, the route, the dashboard link and the rule comment.
+- Reviewed the finished code and added protection against old orders with missing items or totals.
+
+### Human Verification
+
+- WRITE WHAT YOU CHECKED YOURSELF, e.g. watched each test fail then pass, ran the full test suite, lint and build, and tested the page as the Palas Coffee vendor.
+
+### Remaining Limitations
+
+Offline support (Workbox caching route) is planned for v1.1. Busy hours count only orders with a valid pickup time.

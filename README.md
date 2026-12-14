@@ -1,23 +1,51 @@
-# CampusEats: Week 5 starter (BICS 3301)
+# s1-team-HimalayanSalt · Section 1 · Group 02
 
-The end-of-Week-5 CampusEats app: everything from Weeks 1–4 (custom hooks, cart context,
-routing) plus Firebase Authentication (register, log in with email or Google, log out,
-protected cart and orders pages). Use it if your own app is not ready for Week 6
-(Route B in "W05_Choose_Your_Route_v2" on iTa'LeeM).
+CampusEats for IIUM: one app, every member's shop.
 
-## How to use it
-Follow Step 3 of the "Choose your route" guide. In short:
-1. Keep your own repo. Tag `react-done` (M1) and push it first.
-2. Replace your app files with these. Keep your own `.git`, `README.md`, `AI_USAGE.md`,
-   `REFLECTION.md` and `.env.local`.
-3. Put your own shop back into `public/api/vendors.json` and bring your personal feature across.
-4. No `.env.local` yet? Copy `.env.example` to `.env.local` and paste the six values from
-   your own Firebase project (pre-work Part 4). Turn on Email/Password and Google sign-in.
-5. `npm install`, then `npm run dev`. Register an account, log in, log out.
-6. Add "Base: switched to the Week 5 starter on <date>" to your README and commit
-   `Switch to Week 5 starter`.
+Live: Pending deployment
 
-## Marks
-- M1 and Weeks 1–4: your own work at your own tags. Unchanged.
-- Firebase marks count from Week 6, for everyone. The starter itself earns and loses no marks.
-- Students who did Lab 5 themselves (their own `week-5` tag with working login) get a bonus mark.
+## Members
+
+| Matric | Role | Shop | Feature | Branch | Folder |
+|---|---|---|---|---|---|
+| 2412921 | Setup Lead | TBC | Allergen and Halal Info | feature-allergens | src/features/allergens |
+| 2417185 | Member | Jackal's Corner | Group Orders | feature-group-orders | src/features/group-orders |
+| 2411761 | Member | TBC | Vendor Insights | feature-vendor-insights | src/features/vendor-insights |
+| 2418979 | Member | TBC | Ratings and Reviews | feature-ratings | src/features/ratings |
+| 2417591 | Member | TBC | Opening Hours and Sold Out | feature-opening-hours | src/features/opening-hours |
+
+## Features
+
+| Feature | Problem it solves |
+|---|---|
+| Allergen and Halal Info | Helps students make informed food choices. |
+| Group Orders | Allows students to order food together. |
+| Vendor Insights | Helps vendors understand sales and demand. |
+| Ratings and Reviews | Helps students evaluate shops and food. |
+| Opening Hours and Sold Out | Helps students check shop and food availability. |
+
+## Run it
+
+1. Clone the group repository.
+2. Run `npm install`.
+3. Create `.env.local` using the shared Firebase configuration.
+4. Run `npm run dev`.
+
+## Test accounts
+
+Admin, vendor and student test accounts will be added when configured. Passwords are shared privately.
+
+## Tech
+
+React 19, Vite, React Router, Context API and Firebase.
+
+Base application: CampusEats Week 5 Starter.
+
+## Releases
+
+- v1.0: All shops and features with Firestore data and security rules.
+- v1.1: Installable PWA with offline support.
+
+## AI use
+
+See `AI_USAGE.md` for individual AI usage records.

@@ -1,8 +1,9 @@
-import { initializeApp } from 'firebase/app'
-import { getAuth, connectAuthEmulator } from 'firebase/auth'
 
-// The config comes from .env.local (see .env.example). These values identify your
-// project; they are not secrets. Security comes from Firebase Auth and security rules.
+import { initializeApp } from 'firebase/app'
+import { getAuth } from 'firebase/auth'
+import { getFirestore } from 'firebase/firestore'
+
+// Collect the config that Vite loads from our .env.local file.
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -12,9 +13,11 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
+// Initialize our web app's connection to Firebase.
 export const app = initializeApp(firebaseConfig)
+
+// Firebase Authentication
 export const auth = getAuth(app)
 
-if (import.meta.env.VITE_USE_EMULATORS === 'true') {
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
-}
+// Cloud Firestore database
+export const db = getFirestore(app)

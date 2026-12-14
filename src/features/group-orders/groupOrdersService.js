@@ -8,7 +8,6 @@ import {
   collection,
   getDoc,
   getDocFromServer,
-  getDocsFromServer,
   setDoc,
   writeBatch,
   onSnapshot,
@@ -53,14 +52,10 @@ function memberData(user) {
 }
 
 function requireOpenGroup(snapshot) {
-  if (!snapshot.exists()) {
-    throw new Error('Group not found.')
-  }
-
   const group = snapshot.data()
 
-  if (group.status !== 'open') {
-    throw new Error('This group is closed.')
+  if (!group || group.status !== 'open') {
+    throw new Error('Group is unavailable or closed.')
   }
 
   return group
@@ -69,7 +64,7 @@ function requireOpenGroup(snapshot) {
 function requireAvailableVendor(snapshot) {
   const vendor = snapshot.data()
 
-  if (!vendor || !vendor.approved || !vendor.isOpen) {
+  if (!vendor || vendor.approved !== true || vendor.isOpen !== true) {
     throw new Error('Restaurant is unavailable.')
   }
 
@@ -89,6 +84,10 @@ function requireAvailableItem(snapshot) {
   }
 
   return item
+}
+
+function itemTotalCents(item) {
+  return Math.round(item.price * 100) * item.qty
 }
 
 // Create a group and its host membership.
@@ -118,10 +117,19 @@ export async function createGroupOrder(shopId) {
     status: 'open',
     revision: 0,
     orderId: null,
+
+    // Cart summary for checkout validation.
+    cartLines: [],
+    totalCents: 0,
+    lastCartItemId: null,
+
     createdAt: serverTimestamp(),
   })
 
-  batch.set(memberRef(groupId, user.uid), memberData(user))
+  batch.set(
+    memberRef(groupId, user.uid),
+    memberData(user)
+  )
 
   await batch.commit()
 
@@ -148,9 +156,11 @@ export function subscribeToGroupOrder(groupId, onData, onError) {
   return onSnapshot(
     groupRef(groupId),
     (snapshot) => {
-      onData(snapshot.exists()
-        ? { ...snapshot.data(), id: snapshot.id }
-        : null)
+      onData(
+        snapshot.exists()
+          ? { ...snapshot.data(), id: snapshot.id }
+          : null
+      )
     },
     onError
   )
@@ -161,10 +171,12 @@ function subscribeToCollection(ref, onData, onError) {
   return onSnapshot(
     ref,
     (snapshot) => {
-      onData(snapshot.docs.map((item) => ({
-        ...item.data(),
-        id: item.id,
-      })))
+      onData(
+        snapshot.docs.map((item) => ({
+          ...item.data(),
+          id: item.id,
+        }))
+      )
     },
     onError
   )
@@ -186,7 +198,7 @@ export function subscribeToGroupItems(groupId, onData, onError) {
   )
 }
 
-// Add, update or remove the current user's cart item.
+// Add, update or remove the user's own item.
 async function changeQuantity(groupId, menuItemId, calculate) {
   const user = requireUser()
 
@@ -194,15 +206,16 @@ async function changeQuantity(groupId, menuItemId, calculate) {
     throw new Error('Invalid menu item.')
   }
 
-  const group = groupRef(groupId)
+  const ref = groupRef(groupId)
   const member = memberRef(groupId, user.uid)
+
   const cartItem = doc(
     itemsRef(groupId),
     `${user.uid}_${menuItemId}`
   )
 
   await runTransaction(db, async (tx) => {
-    const data = requireOpenGroup(await tx.get(group))
+    const group = requireOpenGroup(await tx.get(ref))
     const membership = await tx.get(member)
     const current = await tx.get(cartItem)
 
@@ -210,33 +223,39 @@ async function changeQuantity(groupId, menuItemId, calculate) {
       throw new Error('Join the group first.')
     }
 
-    if (
-      current.exists() &&
-      current.data().memberUid !== user.uid
-    ) {
+    const oldItem = current.data()
+
+    if (oldItem && oldItem.memberUid !== user.uid) {
       throw new Error('You can only edit your own items.')
     }
 
-    const qty = calculate(current.data()?.qty ?? 0)
+    const qty = calculate(oldItem?.qty ?? 0)
 
     if (!Number.isInteger(qty) || qty < 0 || qty > MAX_QUANTITY) {
       throw new Error('Quantity must be between 0 and 20.')
     }
 
-    if (qty === 0) {
-      if (!current.exists()) return
+    if (qty === 0 && !oldItem) return
 
-      tx.delete(cartItem)
-    } else {
+    // Remove the previous cart line.
+    const cartLines = group.cartLines.filter(
+      (line) => line.cartItemId !== cartItem.id
+    )
+
+    let newItem = null
+
+    if (qty > 0) {
       requireAvailableVendor(
-        await tx.get(doc(db, 'vendors', data.shopId))
+        await tx.get(doc(db, 'vendors', group.shopId))
       )
 
       const item = requireAvailableItem(
-        await tx.get(doc(db, 'vendors', data.shopId, 'menu', menuItemId))
+        await tx.get(
+          doc(db, 'vendors', group.shopId, 'menu', menuItemId)
+        )
       )
 
-      tx.set(cartItem, {
+      newItem = {
         memberUid: user.uid,
         memberName: membership.data().displayName,
         menuItemId,
@@ -244,29 +263,67 @@ async function changeQuantity(groupId, menuItemId, calculate) {
         price: item.price,
         qty,
         updatedAt: serverTimestamp(),
+      }
+
+      cartLines.push({
+        cartItemId: cartItem.id,
+        itemId: menuItemId,
+        name: item.name,
+        price: item.price,
+        qty,
       })
     }
 
-    // Keep checkout consistent when members edit the cart.
-    tx.update(group, {
-      revision: data.revision + 1,
+    if (cartLines.length > 50) {
+      throw new Error('Group cart is full.')
+    }
+
+    // Calculate the new total using integer cents.
+    const totalCents = group.totalCents
+      - (oldItem ? itemTotalCents(oldItem) : 0)
+      + (newItem ? itemTotalCents(newItem) : 0)
+
+    if (newItem) {
+      tx.set(cartItem, newItem)
+    } else {
+      tx.delete(cartItem)
+    }
+
+    // Update the item and cart summary together.
+    tx.update(ref, {
+      cartLines,
+      totalCents,
+      lastCartItemId: cartItem.id,
+      revision: group.revision + 1,
     })
   })
 }
 
 export function addGroupItem(groupId, menuItemId) {
-  return changeQuantity(groupId, menuItemId, (qty) => qty + 1)
+  return changeQuantity(
+    groupId,
+    menuItemId,
+    (qty) => qty + 1
+  )
 }
 
 export function updateGroupItemQuantity(groupId, menuItemId, qty) {
-  return changeQuantity(groupId, menuItemId, () => qty)
+  return changeQuantity(
+    groupId,
+    menuItemId,
+    () => qty
+  )
 }
 
 export function removeGroupItem(groupId, menuItemId) {
-  return changeQuantity(groupId, menuItemId, () => 0)
+  return changeQuantity(
+    groupId,
+    menuItemId,
+    () => 0
+  )
 }
 
-// Submit all group items as one normal vendor order.
+// Submit the group cart as one vendor order.
 export async function submitGroupOrder(groupId, details) {
   const user = requireUser()
 
@@ -279,17 +336,9 @@ export async function submitGroupOrder(groupId, details) {
   }
 
   const ref = groupRef(groupId)
-  const initial = requireOpenGroup(await getDocFromServer(ref))
-
-  if (initial.hostUid !== user.uid) {
-    throw new Error('Only the host can place the order.')
-  }
-
-  const cart = await getDocsFromServer(itemsRef(groupId))
-
-  if (cart.empty || cart.size > 50) {
-    throw new Error('The cart must contain 1 to 50 entries.')
-  }
+  const initial = requireOpenGroup(
+    await getDocFromServer(ref)
+  )
 
   const orderId = `group-${groupId}`
 
@@ -304,6 +353,10 @@ export async function submitGroupOrder(groupId, details) {
       throw new Error('Cart changed. Please try again.')
     }
 
+    if (!group.cartLines.length) {
+      throw new Error('The group cart is empty.')
+    }
+
     const vendor = requireAvailableVendor(
       await tx.get(doc(db, 'vendors', group.shopId))
     )
@@ -312,55 +365,31 @@ export async function submitGroupOrder(groupId, details) {
       throw new Error('Restaurant owner not found.')
     }
 
-    const combined = new Map()
+    // Check current menu availability and prices.
     const menuCache = new Map()
-    let totalCents = 0
 
-    for (const entry of cart.docs) {
-      const current = await tx.get(entry.ref)
-
-      if (!current.exists()) {
-        throw new Error('Cart changed. Please try again.')
-      }
-
-      const { menuItemId, qty, price } = current.data()
-
-      if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QUANTITY) {
-        throw new Error('Invalid item quantity.')
-      }
-
-      if (!menuCache.has(menuItemId)) {
+    for (const line of group.cartLines) {
+      if (!menuCache.has(line.itemId)) {
         menuCache.set(
-          menuItemId,
+          line.itemId,
           requireAvailableItem(
             await tx.get(
-              doc(db, 'vendors', group.shopId, 'menu', menuItemId)
+              doc(db, 'vendors', group.shopId, 'menu', line.itemId)
             )
           )
         )
       }
 
-      const item = menuCache.get(menuItemId)
+      const item = menuCache.get(line.itemId)
 
-      if (price !== item.price) {
+      if (item.price !== line.price || item.name !== line.name) {
         throw new Error(
-          `Price changed for ${item.name}. Update your cart first.`
+          `Menu changed for ${line.name}. Update the cart first.`
         )
       }
-
-      const existing = combined.get(menuItemId)
-      const cents = Math.round(item.price * 100)
-
-      combined.set(menuItemId, {
-        itemId: menuItemId,
-        name: item.name,
-        price: cents / 100,
-        qty: (existing?.qty ?? 0) + qty,
-      })
-
-      totalCents += cents * qty
     }
 
+    // Keep the existing CampusEats order format.
     tx.set(doc(db, 'orders', orderId), {
       groupOrderId: groupId,
       isGroupOrder: true,
@@ -371,8 +400,8 @@ export async function submitGroupOrder(groupId, details) {
       vendorId: group.shopId,
       vendorName: vendor.name,
       vendorOwnerUid: vendor.ownerUid,
-      items: [...combined.values()],
-      total: totalCents / 100,
+      items: group.cartLines,
+      total: group.totalCents / 100,
       status: 'Received',
       createdAt: serverTimestamp(),
     })

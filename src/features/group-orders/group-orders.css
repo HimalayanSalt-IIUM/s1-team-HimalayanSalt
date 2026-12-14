@@ -653,3 +653,69 @@
     animation: none;
   }
 }
+
+/* =========================================
+   2417185: CAMPUS EATS THEME ALIGNMENT
+   ========================================= */
+
+.group-orders-page {
+  --go-primary: #00685e;
+  --go-primary-hover: #00534b;
+  --go-background: #ffffff;
+  --go-surface: #f5f6f8;
+  --go-border: #e2e8f0;
+  --go-text: #1e293b;
+  --go-muted: #64748b;
+}
+
+/* Fix primary button and link colours. */
+
+.group-orders-page .group-order-primary,
+.group-orders-page a.group-order-primary,
+.group-orders-page a.group-order-primary:visited {
+  background: var(--go-primary);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.group-orders-page .group-order-primary:hover:not(:disabled),
+.group-orders-page a.group-order-primary:hover {
+  background: var(--go-primary-hover);
+  color: #ffffff;
+}
+
+/* Match secondary buttons with CampusEats. */
+
+.group-orders-page .group-order-secondary,
+.group-orders-page a.group-order-secondary {
+  background: #ffffff;
+  color: var(--go-primary);
+  border-color: var(--go-border);
+  text-decoration: none;
+}
+
+.group-orders-page .group-order-secondary:hover:not(:disabled) {
+  background: #e6f3f1;
+  color: var(--go-primary);
+}
+
+/* Match status indicators. */
+
+.group-order-status.open {
+  background: #e6f3f1;
+  color: #00685e;
+}
+
+.group-order-success {
+  background: #e6f3f1;
+  border-color: #b3d9d4;
+  color: #00685e;
+}
+
+/* Match keyboard focus indicators. */
+
+.group-orders-page button:focus-visible,
+.group-orders-page a:focus-visible,
+.group-order-input:focus-visible {
+  outline-color: #00685e;
+}

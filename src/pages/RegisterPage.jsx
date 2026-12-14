@@ -7,27 +7,33 @@ function RegisterPage() {
   const { register } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const goTo = location.state?.from ?? '/'
 
-  const [values, setValues] = useState({ name: '', email: '', password: '' })
+  // Registration needs a name in addition to email and password.
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  function handleChange(event) {
-    const { name, value } = event.target
-    setValues((prev) => ({ ...prev, [name]: value }))
-  }
-
   async function handleSubmit(event) {
     event.preventDefault()
-    if (values.name.trim().length < 3) {
+    setError('')
+
+    // Trim removes unnecessary spaces at the beginning and end.
+    const cleanName = name.trim()
+
+    // Lecturer's name rule: at least 3 characters.
+    if (cleanName.length < 3) {
       setError('Enter your name (at least 3 characters).')
       return
     }
-    setError('')
+
     setBusy(true)
+
     try {
-      await register(values.name.trim(), values.email, values.password)
-      navigate(location.state?.from ?? '/', { replace: true })
+      await register(cleanName, email, password)
+      navigate(goTo, { replace: true })
     } catch (err) {
       setError(authErrorMessage(err))
     } finally {
@@ -39,15 +45,50 @@ function RegisterPage() {
     <section className="auth-page">
       <form className="card form" onSubmit={handleSubmit}>
         <h2>Create an account</h2>
+
         <label htmlFor="name">Name</label>
-        <input id="name" name="name" value={values.name} onChange={handleChange} required />
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email" value={values.email} onChange={handleChange} required />
-        <label htmlFor="password">Password (at least 6 characters)</label>
-        <input id="password" name="password" type="password" autoComplete="new-password" value={values.password} onChange={handleChange} required />
-        {error && <p className="field-error" role="alert">{error}</p>}
-        <button type="submit" className="btn" disabled={busy}>{busy ? 'Creating…' : 'Register'}</button>
-        <p className="muted">Already registered? <Link to="/login" state={location.state}>Log in</Link></p>
+        <input
+          id="name"
+          type="text"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+        />
+
+        <label htmlFor="register-email">Email</label>
+        <input
+          id="register-email"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
+
+        <label htmlFor="register-password">Password</label>
+        <input
+          id="register-password"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+        />
+
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" className="btn" disabled={busy}>
+          {busy ? 'Creating…' : 'Register'}
+        </button>
+
+        <p className="muted">
+          Already registered?{' '}
+          <Link to="/login" state={location.state}>
+            Log in
+          </Link>
+        </p>
       </form>
     </section>
   )

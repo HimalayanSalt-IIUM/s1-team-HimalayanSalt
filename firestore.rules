@@ -1,0 +1,276 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+
+  match /databases/{database}/documents {
+
+    // =========================================
+    // HELPER FUNCTIONS
+    // =========================================
+
+    // Check whether the request comes from
+    // an authenticated Firebase user.
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Check whether the authenticated user
+    // owns the requested user profile.
+    function isUser(uid) {
+      return signedIn()
+        && request.auth.uid == uid;
+    }
+
+    // Return the current user's profile document path.
+    function userDoc() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    // Check whether the authenticated user is an admin.
+    function isAdmin() {
+      return signedIn()
+        && exists(userDoc())
+        && get(userDoc()).data.role == 'admin';
+    }
+
+    // Retrieve the owner UID of a restaurant.
+    function vendorOwner(vendorId) {
+      return get(
+        /databases/$(database)/documents/vendors/$(vendorId)
+      ).data.ownerUid;
+    }
+
+
+    // =========================================
+    // USER PROFILE SECURITY RULES
+    // =========================================
+
+    match /users/{uid} {
+
+      // Users can read their own profile.
+      // Admins can read all profiles.
+      allow read: if isUser(uid) || isAdmin();
+
+      // New users must register as students.
+      allow create: if isUser(uid)
+        && request.resource.data.role == 'student';
+
+      // Admins can update user roles.
+      // Ordinary users cannot change their own role.
+      allow update: if isAdmin()
+        || (
+          isUser(uid)
+          && request.resource.data.role
+            == resource.data.role
+        );
+
+      // Only admins can delete user profiles.
+      allow delete: if isAdmin();
+    }
+
+
+    // =========================================
+    // VENDOR SECURITY RULES
+    // =========================================
+
+    match /vendors/{vendorId} {
+
+      // Everyone can read approved restaurants.
+      // Admins and owners can read pending restaurants.
+      allow read: if resource.data.approved == true
+        || isAdmin()
+        || (
+          signedIn()
+          && resource.data.ownerUid == request.auth.uid
+        );
+
+      // Admins can create restaurants.
+      // Other users can submit their own
+      // unapproved vendor applications.
+      allow create: if isAdmin()
+        || (
+          signedIn()
+          && request.resource.data.ownerUid
+            == request.auth.uid
+          && request.resource.data.approved == false
+        );
+
+      // Owners can update their own restaurants,
+      // but cannot change ownership or approval status.
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.approved
+            == resource.data.approved
+          && request.resource.data.ownerUid
+            == resource.data.ownerUid
+        );
+
+      // Only admins can delete restaurants.
+      allow delete: if isAdmin();
+
+
+      // =======================================
+      // MENU SECURITY RULES
+      // =======================================
+
+      match /menu/{itemId} {
+
+        // Everyone can view approved restaurant menus.
+        // Admins and owners can view pending menus.
+        allow read: if get(
+          /databases/$(database)/documents/vendors/$(vendorId)
+        ).data.approved == true
+          || isAdmin()
+          || (
+            signedIn()
+            && vendorOwner(vendorId) == request.auth.uid
+          );
+
+        // Only admins and the restaurant owner
+        // can create, update or delete menu items.
+        allow write: if isAdmin()
+          || (
+            signedIn()
+            && vendorOwner(vendorId) == request.auth.uid
+          );
+      }
+    }
+
+
+    // =========================================
+    // ORDER SECURITY RULES
+    // =========================================
+
+    match /orders/{orderId} {
+
+      // Orders can only be read by their student,
+      // assigned vendor owner or an admin.
+      allow read: if signedIn()
+        && (
+          resource.data.studentUid == request.auth.uid
+          || resource.data.vendorOwnerUid == request.auth.uid
+          || isAdmin()
+        );
+
+
+      // =======================================
+      // CREATE ORDER
+      // =======================================
+
+      // The user must be authenticated.
+      // The student UID must match the current user.
+      // New orders must start as Received.
+      // The vendor owner UID must match the actual shop owner.
+      allow create: if signedIn()
+        && request.resource.data.studentUid
+          == request.auth.uid
+        && request.resource.data.status == 'Received'
+        && request.resource.data.vendorOwnerUid
+          == vendorOwner(request.resource.data.vendorId);
+
+
+      // =======================================
+      // VENDOR UPDATE
+      // =======================================
+
+      // Vendors can update their own incoming orders.
+      // Only the status field may be changed.
+      allow update: if signedIn()
+        && resource.data.vendorOwnerUid == request.auth.uid
+        && request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['status']);
+
+
+      // =======================================
+      // STUDENT UPDATE
+      // =======================================
+
+      // Students can only change the pickup time
+      // of their own orders while status is Received.
+      allow update: if signedIn()
+        && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'Received'
+        && request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['pickupTime']);
+
+
+      // =======================================
+      // STUDENT DELETE
+      // =======================================
+
+      // Students can only cancel their own orders
+      // while the order status is Received.
+      allow delete: if signedIn()
+        && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'Received';
+    }
+
+    // =========================================
+    // RATINGS AND REVIEWS SECURITY RULES
+    // =========================================
+
+    // 2418979: ratings and reviews. Only the student who collected
+    // the order can review it, and only once per order.
+    //
+    // The review's document ID is the order ID (reviews/{orderId}).
+    // A second review for the same order would therefore be an
+    // update, and updates are never allowed.
+    match /reviews/{orderId} {
+
+      // The order this review belongs to.
+      function orderPath() {
+        return /databases/$(database)/documents/orders/$(orderId);
+      }
+
+      // Signed-in users can read reviews.
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        // The order must exist and belong to this student.
+        && exists(orderPath())
+        && get(orderPath()).data.studentUid == request.auth.uid
+        && request.resource.data.studentUid == request.auth.uid
+        // The order must already be collected.
+        && get(orderPath()).data.status == 'Collected'
+        // Review fields must match the real order.
+        && request.resource.data.orderId == orderId
+        && request.resource.data.vendorId
+          == get(orderPath()).data.vendorId
+        && request.resource.data.vendorName
+          == get(orderPath()).data.vendorName
+        && request.resource.data.studentName
+          == get(orderPath()).data.studentName
+        // Only these fields are allowed, and all are required.
+        && request.resource.data.keys().hasOnly([
+          'orderId', 'vendorId', 'vendorName', 'studentUid',
+          'studentName', 'rating', 'comment', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'orderId', 'vendorId', 'vendorName', 'studentUid',
+          'studentName', 'rating', 'comment', 'createdAt'
+        ])
+        // Rating: a whole number from 1 to 5.
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        // Comment: optional text, at most 280 characters.
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 280
+        // The time must come from the server.
+        && request.resource.data.createdAt == request.time;
+
+      // Reviews cannot be edited.
+      allow update: if false;
+
+      // Only admins can remove a review (moderation).
+      allow delete: if isAdmin();
+    }
+  }
+}

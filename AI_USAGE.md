@@ -109,3 +109,60 @@ To build the Ratings and Reviews feature. After an order is collected, the stude
 ### Remaining Limitations
 
 The `reviews` rules have not yet been tested in the Firebase Rules Playground or emulator. Guests who are not signed in cannot read reviews. Reviews cannot be edited or deleted by students.
+
+---
+
+## Entry 004 - Group Orders Feature
+
+- **Name:** Majdi
+- **Matric Number:** 2417185
+- **Date:** 14 December 2026
+- **AI Tool:** ChatGPT
+- **Branch:** `feature-group-orders`
+
+### Purpose
+
+To develop a Group Orders feature that allows students
+to create a group, invite friends using a group code,
+add food to a shared cart, and submit one combined
+order through the existing CampusEats order system.
+
+### AI Assistance
+
+- Assisted in planning the Group Orders feature.
+- Developed the group creation and joining pages.
+- Developed the shared cart and real-time updates.
+- Assisted with Firestore data structure and transactions.
+- Implemented group membership and cart ownership checks.
+- Added host-only checkout validation.
+- Added cart summary and price validation.
+- Integrated Group Orders with the existing vendor page.
+- Simplified the feature to reduce unnecessary complexity.
+- Developed 24 automated tests for Group Orders.
+- Assisted with security rule debugging and Git commands.
+
+### Human Verification
+
+- Reviewed and integrated the generated code.
+- Checked the Group Orders user interface locally.
+- Ran automated tests: 49 out of 49 tests passed,
+  including 24 Group Orders tests.
+- Ran lint: 0 errors and 1 existing warning.
+- Completed the production build successfully.
+- Compiled Firestore security rules with 0 errors
+  and 0 warnings using Firebase CLI dry-run.
+- Reviewed compatibility with existing individual
+  orders and Ratings and Reviews.
+- Removed the temporary Firebase Emulator setup.
+- Verified that no additional dependencies were introduced.
+
+### Remaining Limitations
+
+- Final functional testing with the shared Firebase
+  project is still pending.
+- Updated checkout security rules require runtime testing.
+- Current menu prices are rechecked on the client
+  during checkout.
+- Offline support will be completed for Version 1.1.
+- The production build reports a large bundle warning.
+- Final deployment is pending team review and approval.

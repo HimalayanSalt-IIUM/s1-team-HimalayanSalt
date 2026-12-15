@@ -3,6 +3,10 @@ import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
 import { useSubscription } from '../hooks/useSubscription.js'
 
+// 2417591: Opening Hours and Sold Out feature.
+import OpeningHoursEditor from '../features/opening-hours/OpeningHoursEditor.jsx'
+import ShopStatusBadge from '../features/opening-hours/ShopStatusBadge.jsx'
+
 import {
   subscribeToMyVendor,
   setVendorOpen,
@@ -145,9 +149,8 @@ export default function DashboardPage() {
           {vendor.location} · {vendor.openHours}
         </p>
 
-        <p className="tag">
-          {vendor.isOpen ? 'Open' : 'Closed'}
-        </p>
+        {/* 2417591: What students see right now. */}
+        <ShopStatusBadge vendor={vendor} />
 
         <label className="shop-toggle">
 
@@ -162,6 +165,11 @@ export default function DashboardPage() {
 
         </label>
 
+        <p className="muted">
+            Turn this off to close early. Students always see the
+            shop as closed outside your opening hours.
+        </p>
+
         {/* Display errors from restaurant updates. */}
         {actionError && (
           <p className="field-error" role="alert">
@@ -170,6 +178,9 @@ export default function DashboardPage() {
         )}
 
       </div>
+
+      {/* 2417591: Set the shop's opening hours. */}
+      <OpeningHoursEditor vendor={vendor} />
 
       {/* WEEK 7 B6: Manage today's special and countdown. */}
       <SpecialManager vendorId={vendor.id} />

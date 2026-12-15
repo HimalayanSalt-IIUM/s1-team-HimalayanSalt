@@ -1,0 +1,22 @@
+/* Feature: opening hours and sold out · 2417591 */
+
+.shop-banner {
+  margin: 0.6rem 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+}
+
+.shop-banner.open { background: #e3f7e8; color: #1b7a3a; }
+.shop-banner.closed { background: #fdecea; color: #b3261e; }
+
+.opening-hours-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.opening-hours-saved { margin: 0; color: #1b7a3a; font-weight: 600; }
+
+.menu-card.sold-out { opacity: 0.65; }
+.tag.tag-sold-out { background: #fdecea; color: #b3261e; }

@@ -1,0 +1,81 @@
+{
+    "id": "2417591-selera-kampung",
+    "name": "Selera Kampung",
+    "location": "Mahallah Zubair, First Floor",
+    "openHours": "7:00 am - 10:00 pm",
+    "isOpen": true,
+    "menu": [
+      {
+        "id": "2417591-SK-1",
+        "name": "Nasi Kakwok",
+        "description": "Traditional Malaysian rice dish with small chicken pieces and sambal belacan",
+        "price": 6.5,
+        "category": "Rice",
+        "available": true,
+        "popular":  true
+      },
+      {
+        "id": "2417591-SK-2",
+        "name": "Mi Goreng Rahmah",
+        "description": "Fried noodles with vegetables and meat",
+        "price": 4,
+        "category": "Noodles",
+        "available": true,
+        "popular":  true
+      },
+      {
+        "id": "2417591-SK-3",
+        "name": "Watermelon Juice",
+        "description": "Refreshing juice made from fresh watermelons",
+        "price": 3,
+        "category": "Drinks",
+        "available": false,
+        "popular":  false
+      },
+      {
+        "id": "2417591-SK-4",
+        "name": "Teh Tarik",
+        "description": "Traditional Malaysian pulled tea",
+        "price": 2,
+        "category": "Drinks",
+        "available": true,
+        "popular":  true
+      },
+      {
+        "id": "2417591-SK-5",
+        "name": "Nasi Ayam Madu Pakdo",
+        "description": "Grilled chicken with honey sauce served with rice",
+        "price": 7,
+        "category": "Rice",
+        "available": true,
+        "popular":  true
+      },
+      {
+        "id": "2417591-SK-6",
+        "name": "Burger Ayam Crispy",
+        "description": "Crispy fried chicken burger with lettuce and tomato",
+        "price": 5,
+        "category": "Fast Food",
+        "available": true,
+        "popular":  true
+      },
+      {
+        "id": "2417591-SK-7",
+          "name": "Pizza Islam Seafood", 
+          "description": "Pizza topped with various seafood options",
+        "price": 8,
+        "category": "Fast Food",
+        "available": true,
+        "popular":  true
+      },
+      {
+        "id": "2417591-SK-8",
+        "name": "Mi Tarik",
+        "description": "Hand-pulled noodles served with a savory broth",
+        "price": 7.5,
+        "category": "Noodles",
+        "available": true,
+        "popular":  true
+      }
+    ]
+  }

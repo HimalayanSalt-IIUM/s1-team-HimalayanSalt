@@ -18,6 +18,11 @@ import {
 
 import { db } from '../firebase.js'
 
+import {
+  isSoldOut,
+  soldOutFields,
+} from '../features/opening-hours/openingHoursLogic.js'
+
 // Convert Firestore documents into JavaScript objects.
 const list = (snapshot) =>
   snapshot.docs.map((d) => ({
@@ -136,7 +141,9 @@ export async function approveVendor(vendor) {
 export function setVendorOpen(vendorId, isOpen) {
   return updateDoc(
     doc(db, 'vendors', vendorId),
-    { isOpen }
+    { 
+      isOpen,
+    }
   )
 }
 
@@ -228,7 +235,7 @@ export async function setDailySpecial(
   }
 
   // A sold-out item cannot become today's special.
-  if (!selectedItem.data().available) {
+  if (isSoldOut(selectedItem.data())) {
     throw new Error('Please select an available menu item.')
   }
 
@@ -340,7 +347,7 @@ export async function seedDemoData(vendors) {
       const existing = await getDoc(itemRef)
 
       // Copy the menu item data from vendors.json.
-      const itemData = { ...item }
+      const itemData = { ...item, ...soldOutFields(isSoldOut(item)) }
 
       // Preserve the vendor's existing Daily Special settings,
       // including a deliberately cleared special.

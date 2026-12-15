@@ -9,6 +9,9 @@ import VendorReviews from '../features/ratings/VendorReviews.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useVendor } from '../hooks/useVendor.js'
 
+// 2417591: Opening Hours and Sold Out feature.
+import ShopStatusBadge from '../features/opening-hours/ShopStatusBadge.jsx'
+
 
 // VendorPage displays one restaurant and its live menu.
 export default function VendorPage() {
@@ -83,6 +86,9 @@ export default function VendorPage() {
       <p className="muted">
         {vendor.location} · {vendor.openHours}
       </p>
+
+      {/* 2417591: Display the restaurant's open or closed status. */}
+      <ShopStatusBadge vendor={vendor} />
 
       {/* Display the Daily Special using Firestore Timestamp. */}
       {specialItem && (

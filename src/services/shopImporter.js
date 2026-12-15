@@ -10,6 +10,11 @@ import {
 
 import { db, auth } from '../firebase.js'
 
+import {
+  isSoldOut,
+  soldOutFields,
+} from '../features/opening-hours/openingHoursLogic.js'
+
 // Import one shop with its menu and assigned owner.
 export async function importShop(shop, ownerUid) {
 
@@ -117,7 +122,7 @@ export async function importShop(shop, ownerUid) {
       transaction.set(menuRefs[index], {
         ...itemData,
         photoUrl: itemData.photoUrl ?? null,
-        available: itemData.available ?? true,
+        ...soldOutFields(isSoldOut(itemData)),
         special: false,
         specialEndsAt: null,
       })

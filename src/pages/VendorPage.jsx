@@ -1,4 +1,3 @@
-
 import { Link, useParams } from 'react-router'
 import MenuList from '../components/MenuList.jsx'
 import DailySpecial from '../components/DailySpecial.jsx'
@@ -8,6 +7,9 @@ import VendorReviews from '../features/ratings/VendorReviews.jsx'
 
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useVendor } from '../hooks/useVendor.js'
+
+// 2417591: Opening Hours and Sold Out feature.
+import ShopStatusBadge from '../features/opening-hours/ShopStatusBadge.jsx'
 
 
 // VendorPage displays one restaurant and its live menu.
@@ -50,10 +52,8 @@ export default function VendorPage() {
   }
 
   // Attach vendor details to every menu item.
-  // This allows the cart to identify the restaurant.
-  //
-  // WEEK 7: Include the vendor owner's Firebase UID
-  // so that orders appear in the correct vendor dashboard.
+  // This allows the cart to identify the restaurant
+  // and assign orders to the correct vendor owner.
   const items = menu.map((item) => ({
     ...item,
     vendorId: vendor.id,
@@ -62,7 +62,6 @@ export default function VendorPage() {
   }))
 
   // Find the Daily Special using the Firestore special field.
-  // The special item also contains the vendor ownership information.
   const specialItem = items.find(
     (item) => item.special === true
   )
@@ -83,6 +82,9 @@ export default function VendorPage() {
       <p className="muted">
         {vendor.location} · {vendor.openHours}
       </p>
+
+      {/* 2417591: Display the restaurant's open or closed status. */}
+      <ShopStatusBadge vendor={vendor} />
 
       {/* 2417185: Group Orders feature.
           Available for every approved restaurant. */}

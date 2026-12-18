@@ -2,6 +2,8 @@ import { useCallback, useMemo } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 
+import { isSoldOut } from '../features/opening-hours/openingHoursLogic.js'
+
 // CartProvider manages the shared shopping cart.
 // Completed orders are stored in Cloud Firestore.
 // WEEK 8 B1: Optimize callbacks and Context value.
@@ -14,7 +16,7 @@ export function CartProvider({ children }) {
   const addToCart = useCallback((item) => {
 
     // Do not add missing or unavailable menu items.
-    if (!item || item.available === false) return
+    if (!item || isSoldOut(item)) return
 
     // Validate required vendor information before adding an item.
     // Firestore requires vendorId and vendorName when placing orders.

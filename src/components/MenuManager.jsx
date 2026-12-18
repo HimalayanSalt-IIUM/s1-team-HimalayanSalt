@@ -5,9 +5,12 @@ import { useSubscription } from '../hooks/useSubscription.js'
 import {
   subscribeToMenu,
   addMenuItem,
-  setItemAvailable,
   deleteMenuItem,
 } from '../services/vendors.js'
+
+// 2417591: Opening Hours and Sold Out feature.
+import { setItemSoldOut } from '../features/opening-hours/openingHours.js'
+import { isSoldOut } from '../features/opening-hours/openingHoursLogic.js'
 
 import { Loading, ErrorMessage } from './Status.jsx'
 
@@ -111,10 +114,10 @@ export default function MenuManager({ vendorId }) {
 
     try {
 
-      await setItemAvailable(
+      await setItemSoldOut(
         vendorId,
         item.id,
-        !item.available
+        !isSoldOut(item)
       )
 
     } catch (err) {
@@ -306,9 +309,9 @@ export default function MenuManager({ vendorId }) {
               </p>
 
               <p className="tag">
-                {item.available
-                  ? 'Available'
-                  : 'Sold out'}
+                {isSoldOut(item)
+                  ? 'Sold out'
+                  : 'Available'}
               </p>
 
             </div>
@@ -322,9 +325,9 @@ export default function MenuManager({ vendorId }) {
                 disabled={busy}
                 onClick={() => handleAvailability(item)}
               >
-                {item.available
-                  ? 'Mark sold out'
-                  : 'Mark available'}
+                {isSoldOut(item)
+                  ? 'Mark available'
+                  : 'Mark sold out'}
               </button>
 
               {/* Delete the food from the menu. */}

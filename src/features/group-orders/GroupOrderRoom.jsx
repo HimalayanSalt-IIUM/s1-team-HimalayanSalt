@@ -1,4 +1,3 @@
-
 // Feature: Group Orders
 // Developer: Majdi
 // Matric Number: 2417185
@@ -9,6 +8,9 @@ import { collection, onSnapshot } from 'firebase/firestore'
 import { auth, db } from '../../firebase.js'
 import { useGroupOrder } from './useGroupOrder.js'
 import { formatCurrency } from './groupOrdersUtils.js'
+
+// Integration with Opening Hours and Sold Out.
+import { isSoldOut } from '../opening-hours/openingHoursLogic.js'
 
 import {
   addGroupItem,
@@ -212,7 +214,8 @@ export default function GroupOrderRoom() {
                     disabled={
                       busy ||
                       !canEditCart ||
-                      item.available !== true
+                      item.available !== true ||
+                      isSoldOut(item)
                     }
                     onClick={() =>
                       runAction(() =>
@@ -220,9 +223,11 @@ export default function GroupOrderRoom() {
                       )
                     }
                   >
-                    {item.available === true
-                      ? 'Add to Group'
-                      : 'Unavailable'}
+                    {isSoldOut(item)
+                      ? 'Sold Out'
+                      : item.available !== true
+                        ? 'Unavailable'
+                        : 'Add to Group'}
                   </button>
                 </div>
               ))}
@@ -295,6 +300,18 @@ export default function GroupOrderRoom() {
                   }
                 >
                   +
+                </button>
+
+                <button
+                  className="group-order-secondary"
+                  disabled={busy}
+                  onClick={() =>
+                    runAction(() =>
+                      removeGroupItem(groupId, item.menuItemId)
+                    )
+                  }
+                >
+                  Remove
                 </button>
               </div>
             )}

@@ -1,0 +1,81 @@
+  {
+    "id": "2412921-Hey-Dessert",
+    "name": "HeyDessert",
+    "location": "Section 13, Shah Alam",
+    "openHours": "9:00 am - 6:30 pm",
+    "isOpen": true,
+    "menu": [
+      {
+        "id": "Hey-1",
+        "name": "Cheesekut",
+        "description": "A soft and cold dessert loaded with cheese with multiple flavours",
+        "price": 9,
+        "category": "Dessert",
+        "available": true
+      },
+      {
+        "id": "Hey-2",
+        "name": "Tiramisu",
+        "description": "A soft and creamy dessert with a light and delightful taste", 
+        "price": 9.90,
+        "category": "Dessert",
+        "available": true
+      },
+      {
+        "id": "Hey-3",
+        "name": "Dadih",
+        "description": "A cold and refreshing jelly with the option of Coconut and Caramel flavour",
+        "price": 3.5,
+        "category": "Dessert",
+        "available": false
+      },
+      {
+        "id": "Hey-4",
+        "name": "Sukiya Bowl",
+        "description": "Rice and Shabu Meat with a special Sukiya sauce",
+        "price": 15,
+        "category": "Daily Food",
+        "available": true 
+      },
+      {
+        "id": "Hey-5",
+        "name": "Potato Loaded",
+        "description": "A melted cheese filled mashed potato with fried chicken",
+        "price": 7.5,
+        "category": "Daily Food",
+        "available": true 
+      },
+      {
+        "id": "Hey-6",
+        "name": "Oriental Coffee",
+        "description": "A hot and refreshing oriental coffee",
+        "price": 5,
+        "category": "Beverage",
+        "available": false 
+      },
+      {
+        "id": "Hey-7",
+        "name": "Mineral Water (200ml)",
+        "description": "Cold or ambient dehydration",
+        "price": 2.20,
+        "category": "Beverage",
+        "available": true 
+      }, 
+      {
+        "id": "Hey-8",
+        "name": "Swedish Meatball",
+        "description": "An Ikea style swedish meatball with mash potato",
+        "price": 10,
+        "category": "Daily Food",
+        "available": true 
+      },
+      {
+        "id": "Hey-9",
+        "name": "Cream Puff",
+        "description": "A fluffy dessert filled with cold and fresh cream",
+        "price": 3.5,
+        "category": "Dessert",
+        "available": true 
+      }
+    ]
+  }

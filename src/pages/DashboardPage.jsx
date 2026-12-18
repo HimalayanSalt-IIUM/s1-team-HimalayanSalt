@@ -1,5 +1,5 @@
-
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { useSubscription } from '../hooks/useSubscription.js'
 
@@ -165,9 +165,20 @@ export default function DashboardPage() {
 
         </label>
 
+        {/* 2417591: Opening hours information. */}
         <p className="muted">
-            Turn this off to close early. Students always see the
-            shop as closed outside your opening hours.
+          Turn this off to close early. Students always see the
+          shop as closed outside your opening hours.
+        </p>
+
+        {/* 2411761: Vendor Insights. */}
+        <p>
+          <Link
+            to="/insights"
+            className="btn btn-outline btn-small"
+          >
+            View insights
+          </Link>
         </p>
 
         {/* Display errors from restaurant updates. */}

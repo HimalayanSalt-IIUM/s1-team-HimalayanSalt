@@ -8,7 +8,7 @@ Live: Pending deployment
 
 | Matric | Role | Shop | Feature | Branch | Folder |
 |---|---|---|---|---|---|
-| 2412921 | Setup Lead | TBC | Allergen and Halal Info | feature-allergens | src/features/allergens |
+| 2412921 | Setup Lead | HeyDessert | Allergen and Halal Info | feature-allergens | src/features/allergens |
 | 2417185 | Member | Jackal's Corner | Group Orders | feature-group-orders | src/features/group-orders |
 | 2411761 | Member | Palas Coffee | Vendor Insights | feature-vendor-insights | src/features/vendor-insights |
 | 2418979 | Member | TBC | Ratings and Reviews | feature-ratings | src/features/ratings |

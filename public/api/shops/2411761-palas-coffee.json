@@ -1,0 +1,19 @@
+{
+  "id": "2411761-palas-coffee",
+  "name": "Palas Coffee",
+  "location": "Mahallah Bilal Cafe",
+  "openHours": "9:00 am - 11:00 pm",
+  "isOpen": true,
+  "menu": [
+    { "id": "2411761-pc-1", "name": "Iced Spanish Latte", "description": "Espresso with chilled milk and condensed milk, served over ice", "price": 9.5, "category": "Coffee", "available": true, "popular": true },
+    { "id": "2411761-pc-2", "name": "Americano", "description": "Double shot of espresso topped with hot water", "price": 6.5, "category": "Coffee", "available": true, "popular": false },
+    { "id": "2411761-pc-3", "name": "Caramel Macchiato", "description": "Vanilla milk marked with espresso and drizzled with caramel", "price": 10.0, "category": "Coffee", "available": true, "popular": true },
+    { "id": "2411761-pc-4", "name": "Grilled Chicken Chop", "description": "Grilled chicken thigh with mushroom sauce, fries and coleslaw", "price": 16.9, "category": "Western", "available": true, "popular": true },
+    { "id": "2411761-pc-5", "name": "Fish and Chips", "description": "Battered dory fillet with fries and tartar sauce", "price": 15.9, "category": "Western", "available": true, "popular": false },
+    { "id": "2411761-pc-6", "name": "Beef Lasagna", "description": "Layers of pasta, beef ragu, bechamel and melted cheese, baked in the oven", "price": 17.9, "category": "Italian", "available": true, "popular": true },
+    { "id": "2411761-pc-7", "name": "Fettuccine Alfredo", "description": "Fettuccine in a creamy parmesan sauce with grilled chicken and mushrooms", "price": 15.9, "category": "Italian", "available": true, "popular": false },
+    { "id": "2411761-pc-8", "name": "Margherita Pizza", "description": "Tomato sauce, mozzarella and fresh basil on a thin crust", "price": 18.9, "category": "Pizza", "available": true, "popular": false },
+    { "id": "2411761-pc-9", "name": "Beef Pepperoni Pizza", "description": "Beef pepperoni, mozzarella and tomato sauce on a thin crust", "price": 22.9, "category": "Pizza", "available": true, "popular": true },
+    { "id": "2411761-pc-10", "name": "Tiramisu", "description": "Espresso-soaked ladyfingers layered with mascarpone cream", "price": 9.9, "category": "Desserts", "available": true, "popular": false }
+  ]
+}

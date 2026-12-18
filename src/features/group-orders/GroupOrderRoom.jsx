@@ -1,4 +1,5 @@
-// Feature: Group Orders
+
+ // Feature: Group Orders
 // Developer: Majdi
 // Matric Number: 2417185
 
@@ -45,6 +46,25 @@ export default function GroupOrderRoom() {
   const [message, setMessage] = useState('')
   const [actionError, setActionError] = useState('')
 
+  // Offline protection - 2417185
+  const [isOnline, setIsOnline] = useState(navigator.onLine)
+
+  useEffect(() => {
+    function updateConnection() {
+      setIsOnline(navigator.onLine)
+    }
+
+    window.addEventListener('online', updateConnection)
+    window.addEventListener('offline', updateConnection)
+
+    updateConnection()
+
+    return () => {
+      window.removeEventListener('online', updateConnection)
+      window.removeEventListener('offline', updateConnection)
+    }
+  }, [])
+
   const shopId = group?.shopId
   const menuKey = `${groupId}:${shopId}:${userUid}`
 
@@ -78,8 +98,13 @@ export default function GroupOrderRoom() {
     )
   }, [shopId, userUid, isOpen, menuKey])
 
-  // Handle Firestore actions.
-  async function runAction(action) {
+  // Firestore transactions require an internet connection.
+  async function runAction(action, requiresInternet = true) {
+    if (requiresInternet && !navigator.onLine) {
+      setActionError('Please reconnect to the internet to make changes.')
+      return
+    }
+
     setBusy(true)
     setActionError('')
     setMessage('')
@@ -97,11 +122,13 @@ export default function GroupOrderRoom() {
     await runAction(async () => {
       await navigator.clipboard.writeText(groupId)
       setMessage('Invitation code copied!')
-    })
+    }, false)
   }
 
   function handleCheckout(event) {
     event.preventDefault()
+
+    if (!canSubmit || busy) return
 
     const form = new FormData(event.currentTarget)
 
@@ -120,8 +147,11 @@ export default function GroupOrderRoom() {
     return (
       <section className="group-orders-page">
         <Link to="/group-orders">← Group Orders</Link>
+
         <p className="group-order-error">
-          {error?.message || error || 'Group not found.'}
+          {!isOnline
+            ? 'Group order is not available offline. Please reconnect.'
+            : error?.message || error || 'Group not found.'}
         </p>
       </section>
     )
@@ -136,6 +166,13 @@ export default function GroupOrderRoom() {
       <p>
         Group Order · {isHost ? 'Host' : 'Member'}
       </p>
+
+      {!isOnline && (
+        <p className="group-order-error" role="status">
+          You are offline. You can view your cached group order,
+          but changes require an internet connection.
+        </p>
+      )}
 
       {actionError && (
         <p className="group-order-error" role="alert">
@@ -212,6 +249,7 @@ export default function GroupOrderRoom() {
                   <button
                     className="group-order-primary"
                     disabled={
+                      !isOnline ||
                       busy ||
                       !canEditCart ||
                       item.available !== true ||
@@ -266,7 +304,7 @@ export default function GroupOrderRoom() {
               <div className="group-order-quantity">
                 <button
                   className="group-order-secondary"
-                  disabled={busy}
+                  disabled={!isOnline || busy}
                   aria-label={`Decrease ${item.name} quantity`}
                   onClick={() =>
                     runAction(() =>
@@ -287,7 +325,7 @@ export default function GroupOrderRoom() {
 
                 <button
                   className="group-order-secondary"
-                  disabled={busy || item.qty >= 20}
+                  disabled={!isOnline || busy || item.qty >= 20}
                   aria-label={`Increase ${item.name} quantity`}
                   onClick={() =>
                     runAction(() =>
@@ -304,7 +342,7 @@ export default function GroupOrderRoom() {
 
                 <button
                   className="group-order-secondary"
-                  disabled={busy}
+                  disabled={!isOnline || busy}
                   onClick={() =>
                     runAction(() =>
                       removeGroupItem(groupId, item.menuItemId)
@@ -340,6 +378,7 @@ export default function GroupOrderRoom() {
               className="group-order-input"
               defaultValue={auth.currentUser?.displayName || ''}
               maxLength={100}
+              disabled={!isOnline || busy}
               required
             />
 
@@ -350,6 +389,7 @@ export default function GroupOrderRoom() {
               className="group-order-input"
               placeholder="Enter your mahallah"
               maxLength={100}
+              disabled={!isOnline || busy}
               required
             />
 
@@ -359,12 +399,13 @@ export default function GroupOrderRoom() {
               name="pickupTime"
               className="group-order-input"
               type="time"
+              disabled={!isOnline || busy}
               required
             />
 
             <button
               className="group-order-primary"
-              disabled={busy || !canSubmit}
+              disabled={!isOnline || busy || !canSubmit}
             >
               Place Group Order
             </button>

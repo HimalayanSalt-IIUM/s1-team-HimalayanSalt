@@ -3,7 +3,7 @@
 // Developer: Majdi
 // Matric Number: 2417185
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import {
   createGroupOrder,
@@ -19,7 +19,33 @@ export default function GroupOrdersPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  // Offline protection - 2417185
+  const [isOnline, setIsOnline] = useState(navigator.onLine)
+
+  useEffect(() => {
+    function updateConnection() {
+      setIsOnline(navigator.onLine)
+    }
+
+    window.addEventListener('online', updateConnection)
+    window.addEventListener('offline', updateConnection)
+
+    updateConnection()
+
+    return () => {
+      window.removeEventListener('online', updateConnection)
+      window.removeEventListener('offline', updateConnection)
+    }
+  }, [])
+
   async function handleCreate() {
+    if (!navigator.onLine) {
+      setError('Please reconnect to create a group order.')
+      return
+    }
+
+    if (busy) return
+
     setBusy(true)
     setError('')
 
@@ -35,6 +61,14 @@ export default function GroupOrdersPage() {
 
   async function handleJoin(event) {
     event.preventDefault()
+
+    if (!navigator.onLine) {
+      setError('Please reconnect to join a group order.')
+      return
+    }
+
+    if (busy) return
+
     setBusy(true)
     setError('')
 
@@ -55,6 +89,13 @@ export default function GroupOrdersPage() {
       <h1>Group Orders</h1>
       <p>Order food together with your friends.</p>
 
+      {!isOnline && (
+        <p className="group-order-error" role="status">
+          You are offline. Connect to the internet to create
+          or join a group order.
+        </p>
+      )}
+
       {error && (
         <p className="group-order-error" role="alert">
           {error}
@@ -70,7 +111,7 @@ export default function GroupOrdersPage() {
             <button
               className="group-order-primary"
               onClick={handleCreate}
-              disabled={busy}
+              disabled={!isOnline || busy}
             >
               Create Group
             </button>
@@ -96,12 +137,12 @@ export default function GroupOrdersPage() {
               onChange={(e) => setCode(e.target.value)}
               placeholder="Enter group code"
               required
-              disabled={busy}
+              disabled={!isOnline || busy}
             />
 
             <button
               className="group-order-primary"
-              disabled={busy || !code.trim()}
+              disabled={!isOnline || busy || !code.trim()}
             >
               Join Group
             </button>

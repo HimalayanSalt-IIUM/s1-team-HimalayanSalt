@@ -1,0 +1,216 @@
+
+/* Feature: Group Orders */
+/* Developer: Majdi */
+/* Matric Number: 2417185 */
+
+.group-orders-page {
+  --go-primary: #00685e;
+  --go-hover: #00534b;
+  --go-border: #e2e8f0;
+
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.group-orders-page * {
+  box-sizing: border-box;
+}
+
+.group-orders-page h1 {
+  margin: 16px 0 8px;
+}
+
+.group-orders-page h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.group-orders-page h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.group-orders-page p {
+  line-height: 1.5;
+}
+
+.group-orders-page .group-order-card {
+  background: white;
+  border: 1px solid var(--go-border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.group-order-options,
+.group-order-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.group-order-menu-item {
+  padding: 16px;
+  background: #f5f6f8;
+  border: 1px solid var(--go-border);
+  border-radius: 8px;
+}
+
+.group-order-menu-item button {
+  width: 100%;
+}
+
+.group-orders-page .group-order-primary,
+.group-orders-page .group-order-secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  margin: 4px 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.group-orders-page .group-order-primary {
+  background: var(--go-primary);
+  color: white;
+  border: 1px solid var(--go-primary);
+}
+
+.group-orders-page .group-order-primary:hover:not(:disabled) {
+  background: var(--go-hover);
+  color: white;
+}
+
+.group-orders-page .group-order-secondary {
+  background: white;
+  color: var(--go-primary);
+  border: 1px solid var(--go-border);
+}
+
+.group-orders-page .group-order-secondary:hover:not(:disabled) {
+  background: #e6f3f1;
+}
+
+.group-orders-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.group-orders-page :focus-visible {
+  outline: 2px solid var(--go-primary);
+  outline-offset: 3px;
+}
+
+.group-orders-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-order-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--go-border);
+  border-radius: 8px;
+  background: white;
+  color: #1e293b;
+  font: inherit;
+}
+
+.group-order-invite {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.group-order-invite button {
+  flex-shrink: 0;
+}
+
+.group-order-cart-item,
+.group-order-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--go-border);
+}
+
+.group-order-cart-item p {
+  margin: 4px 0;
+  color: #64748b;
+}
+
+.group-order-quantity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.group-orders-page .group-order-quantity button {
+  width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  padding: 8px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Remove button needs more space than quantity buttons. */
+.group-orders-page .group-order-quantity button:last-child {
+  width: auto;
+  min-width: 80px;
+  padding: 8px 12px;
+}
+
+.group-order-total {
+  border-bottom: none;
+  color: var(--go-primary);
+  font-size: 1.25rem;
+}
+
+.group-order-error,
+.group-order-success {
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 8px;
+}
+
+.group-order-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.group-order-success {
+  background: #e6f3f1;
+  color: #00685e;
+}
+
+@media (max-width: 640px) {
+  .group-orders-page {
+    padding: 12px;
+  }
+
+  .group-order-options,
+  .group-order-menu {
+    grid-template-columns: 1fr;
+  }
+
+  .group-order-invite,
+  .group-order-cart-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

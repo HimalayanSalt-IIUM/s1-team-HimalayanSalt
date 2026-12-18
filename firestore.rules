@@ -41,6 +41,33 @@ service cloud.firestore {
       ).data.ownerUid;
     }
 
+    // 2417591: openHours must be short text, isOpen must be true/false.
+    function validShopFields() {
+      return (
+        !('openHours' in request.resource.data)
+        || (
+        request.resource.data.openHours is string
+        && request.resource.data.openHours.size() <= 60
+        )
+      )
+      && (
+        !('isOpen' in request.resource.data)
+        || request.resource.data.isOpen is bool
+      );
+    }
+
+    // 2417591: soldOut and available must be true/false.
+    function validMenuFlags() {
+      return (
+        !('soldOut' in request.resource.data)
+        || request.resource.data.soldOut is bool
+      )
+      && (
+        !('available' in request.resource.data)
+        || request.resource.data.available is bool
+      );
+    }
+
 
     // =========================================
     // USER PROFILE SECURITY RULES
@@ -102,6 +129,7 @@ service cloud.firestore {
         || (
           signedIn()
           && resource.data.ownerUid == request.auth.uid
+          && validShopFields()
           && request.resource.data.approved
             == resource.data.approved
           && request.resource.data.ownerUid
@@ -131,7 +159,16 @@ service cloud.firestore {
 
         // Only admins and the restaurant owner
         // can create, update or delete menu items.
-        allow write: if isAdmin()
+        allow create, update: if validMenuFlags()
+          && (
+            isAdmin()
+            || (
+              signedIn()
+              && vendorOwner(vendorId) == request.auth.uid
+            )
+          );
+
+        allow delete: if isAdmin()
           || (
             signedIn()
             && vendorOwner(vendorId) == request.auth.uid

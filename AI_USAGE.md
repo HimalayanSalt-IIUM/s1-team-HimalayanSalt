@@ -42,7 +42,7 @@ The existing individual CampusEats application was reused as the group project's
 
 ### Remaining Limitations
 
-Full role-based security testing and individual feature integration are still pending. The production build also reports a large JavaScript bundle warning.
+Full role-based security testing and individual feature integration were still pending at this stage. The production build also reported a large JavaScript bundle warning.
 
 ---
 
@@ -81,6 +81,8 @@ To integrate Jackal's Corner into the shared CampusEats application and develop 
 
 Full unauthorized-access testing and automated shop importer tests are still pending.
 
+---
+
 ## Entry 003 - Ratings and Reviews Feature
 
 - **Name:** Aniq
@@ -109,3 +111,156 @@ To build the Ratings and Reviews feature. After an order is collected, the stude
 ### Remaining Limitations
 
 The `reviews` rules have not yet been tested in the Firebase Rules Playground or emulator. Guests who are not signed in cannot read reviews. Reviews cannot be edited or deleted by students.
+
+---
+
+## Entry 004 - Group Orders Feature
+
+- **Name:** Majdi
+- **Matric Number:** 2417185
+- **Date:** 14–18 December 2026
+- **AI Tool:** ChatGPT
+- **Branch:** `feature-group-orders`
+- **Pull Request:** #6
+
+### Purpose
+
+To develop a Group Orders feature that allows students to create a group, invite friends using a group code, add food to a shared cart, and submit one combined order through the existing CampusEats order system.
+
+The feature allows multiple students to order food together from the same restaurant without creating separate orders.
+
+### AI Assistance
+
+- Assisted in planning the Group Orders feature.
+- Developed the group creation and joining pages.
+- Developed the shared cart and real-time updates.
+- Assisted with Firestore data structure and transactions.
+- Implemented group membership and cart ownership checks.
+- Added host-only checkout validation.
+- Added cart summary and price validation.
+- Integrated Group Orders with the existing vendor page.
+- Simplified the feature to reduce unnecessary complexity.
+- Developed 24 automated tests for Group Orders.
+- Assisted with security rule debugging and Git commands.
+- Assisted in resolving merge conflicts with the latest main branch.
+- Reused the existing Opening Hours and Sold Out helper functions.
+- Improved the responsive layout of group cart buttons.
+- Guided manual testing using multiple student accounts.
+- Guided Firestore Rules Playground testing.
+- Assisted with organizing and naming screenshot evidence.
+- Assisted with documenting implementation and testing results.
+
+### Human Verification
+
+#### Development and Automated Testing
+
+- Reviewed and integrated the generated code.
+- Checked the Group Orders user interface locally.
+- Ran automated tests: 49 out of 49 tests passed, including 24 Group Orders tests.
+- Ran lint: 0 errors and 1 existing warning.
+- Completed the production build successfully.
+- Ran npm audit: 0 vulnerabilities reported.
+- Compiled Firestore security rules successfully with no compilation errors or warnings.
+- Removed the temporary Firebase Emulator setup.
+- Verified that no additional dependencies were introduced by the final Group Orders implementation.
+
+#### Integration with Other Features
+
+- Merged the latest main branch into the Group Orders feature branch.
+- Resolved conflicts in `firestore.rules` and `VendorPage.jsx`.
+- Preserved the existing Ratings and Reviews feature.
+- Preserved the Opening Hours and Sold Out feature.
+- Tested sold-out item restrictions through the Group Orders interface.
+- Tested restaurant closure and scheduled opening hours.
+- Fixed the layout of the Remove button in the shared cart.
+- Verified that the integrated application passed all existing automated tests.
+
+#### Functional Testing
+
+- Created a Group Order using a student account.
+- Generated and copied a group invitation code.
+- Joined the group using a second student account.
+- Added food items from both student accounts.
+- Verified real-time synchronization of the shared cart.
+- Tested quantity increases, quantity decreases and item removal.
+- Verified that members could edit their own items through the interface.
+- Verified that only the host was shown the checkout form.
+- Submitted the shared cart as one combined order.
+- Verified that both accounts displayed the submitted group status.
+- Verified that the submitted order appeared in the host's My Orders page.
+- Verified that the vendor received the combined order.
+- Tested the order status workflow from Received to Collected.
+- Verified compatibility with the existing Ratings and Reviews interface.
+
+#### Firestore Database Verification
+
+- Deployed the updated Firestore security rules to the shared Firebase project.
+- Verified that the group document was stored in the `groupOrders` collection.
+- Verified that two student memberships were stored in the `members` subcollection.
+- Verified that shared cart items were stored in the `items` subcollection.
+- Verified that the submitted order was stored in the existing `orders` collection.
+- Verified the relationship between the group and the final order.
+- Compared the stored order total with the student and vendor interfaces.
+- Collected screenshots of the Firestore documents.
+
+#### Security Rules Testing
+
+The following access control scenarios were tested using the Firebase Rules Playground:
+
+| Test Scenario | Expected Result | Actual Result |
+|---|---|---|
+| Unauthenticated user reads a group | Denied | Denied |
+| Authenticated group member reads a group | Allowed | Allowed |
+| Authenticated non-member reads a group | Denied | Denied |
+
+Checkout price validation was also tested using a temporarily modified local client.
+
+| Test Scenario | Expected Result | Actual Result |
+|---|---|---|
+| Checkout with a modified order total | Denied | Denied |
+| Checkout with the correct order total | Allowed | Allowed |
+
+The original checkout code was restored after testing. The temporary modification was not intended for inclusion in the repository.
+
+#### Git Collaboration
+
+- Developed the feature on a separate Git branch.
+- Created Pull Request #6 for review by group members.
+- Received two approving reviews.
+- Updated the feature branch with the latest changes from main.
+- Resolved merge conflicts while preserving other members' contributions.
+- Committed and pushed integration changes and the CSS fix.
+- Verified that the local working tree was clean after pushing.
+
+#### Testing Evidence
+
+Screenshots were collected for the following activities:
+
+- Group Orders entry page.
+- Group creation and invitation code.
+- Joining a group using a second student account.
+- Host and member interfaces.
+- Shared cart and real-time synchronization.
+- Group order submission.
+- Student My Orders page.
+- Vendor dashboard.
+- Firestore security rules testing.
+- Firestore group documents.
+- Group membership documents.
+- Shared cart item documents.
+- Final submitted order document.
+- GitHub pull request and collaboration.
+
+Screenshot evidence is retained for the individual report.
+
+### Remaining Limitations
+
+- Scheduled opening hours are checked using the client's local time.
+- Current menu availability and prices are rechecked by the checkout service.
+- Firestore checkout rules validate the stored group cart summary rather than rechecking every menu item during checkout.
+- Selected access control and checkout security scenarios were tested, but exhaustive security testing has not been performed.
+- Offline support will be completed for Version 1.1.
+- The production build still reports a large JavaScript bundle warning.
+- Final integration into main and website deployment remain subject to team review and approval.
+
+---

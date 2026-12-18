@@ -1,7 +1,10 @@
-
 import { initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from 'firebase/firestore'
 
 // Collect the config that Vite loads from our .env.local file.
 const firebaseConfig = {
@@ -19,5 +22,10 @@ export const app = initializeApp(firebaseConfig)
 // Firebase Authentication
 export const auth = getAuth(app)
 
-// Cloud Firestore database
-export const db = getFirestore(app)
+// PWA v1.1: Enable persistent offline Firestore cache.
+// Supports cached data across browser tabs and app restarts.
+export const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({
+    tabManager: persistentMultipleTabManager(),
+  }),
+})

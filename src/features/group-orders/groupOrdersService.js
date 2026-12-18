@@ -1,4 +1,3 @@
-
 // Feature: Group Orders
 // Developer: Majdi
 // Matric Number: 2417185
@@ -16,6 +15,12 @@ import {
 } from 'firebase/firestore'
 
 import { db, auth } from '../../firebase.js'
+
+// Integration with Opening Hours and Sold Out.
+import {
+  getShopStatus,
+  isSoldOut,
+} from '../opening-hours/openingHoursLogic.js'
 
 const MAX_QUANTITY = 20
 
@@ -61,22 +66,32 @@ function requireOpenGroup(snapshot) {
   return group
 }
 
+// Check restaurant approval and opening hours.
 function requireAvailableVendor(snapshot) {
   const vendor = snapshot.data()
 
-  if (!vendor || vendor.approved !== true || vendor.isOpen !== true) {
+  if (!vendor || vendor.approved !== true) {
     throw new Error('Restaurant is unavailable.')
+  }
+
+  if (
+    vendor.isOpen !== true ||
+    getShopStatus(vendor).state !== 'open'
+  ) {
+    throw new Error('Restaurant is currently closed.')
   }
 
   return vendor
 }
 
+// Check menu availability and sold-out status.
 function requireAvailableItem(snapshot) {
   const item = snapshot.data()
 
   if (
     !item ||
     item.available !== true ||
+    isSoldOut(item) ||
     !Number.isFinite(item.price) ||
     item.price < 0
   ) {
@@ -357,6 +372,7 @@ export async function submitGroupOrder(groupId, details) {
       throw new Error('The group cart is empty.')
     }
 
+    // Recheck restaurant approval and opening hours.
     const vendor = requireAvailableVendor(
       await tx.get(doc(db, 'vendors', group.shopId))
     )

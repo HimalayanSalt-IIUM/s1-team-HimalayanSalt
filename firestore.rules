@@ -1,7 +1,7 @@
-
 rules_version = '2';
 
 service cloud.firestore {
+
   match /databases/{database}/documents {
 
     // =========================================
@@ -42,10 +42,46 @@ service cloud.firestore {
 
 
     // =========================================
+    // 2417591: OPENING HOURS AND SOLD OUT
+    // =========================================
+
+    // Opening hours must be short text.
+    // Shop availability must be a boolean.
+
+    function validShopFields() {
+      return (
+        !('openHours' in request.resource.data)
+        || (
+          request.resource.data.openHours is string
+          && request.resource.data.openHours.size() <= 60
+        )
+      )
+      && (
+        !('isOpen' in request.resource.data)
+        || request.resource.data.isOpen is bool
+      );
+    }
+
+    // Sold-out and availability fields must be booleans.
+
+    function validMenuFlags() {
+      return (
+        !('soldOut' in request.resource.data)
+        || request.resource.data.soldOut is bool
+      )
+      && (
+        !('available' in request.resource.data)
+        || request.resource.data.available is bool
+      );
+    }
+
+
+    // =========================================
     // USER PROFILES
     // =========================================
 
     match /users/{uid} {
+
       allow read: if isUser(uid) || isAdmin();
 
       allow create: if isUser(uid)
@@ -66,6 +102,7 @@ service cloud.firestore {
     // =========================================
 
     match /vendors/{vendorId} {
+
       allow read: if resource.data.approved == true
         || isAdmin()
         || isUser(resource.data.ownerUid);
@@ -77,16 +114,26 @@ service cloud.firestore {
           && request.resource.data.approved == false
         );
 
+      // 2417591: Validate opening hours and shop availability.
+      // Vendors cannot change ownership or approval status.
+
       allow update: if isAdmin()
         || (
           isUser(resource.data.ownerUid)
+          && validShopFields()
           && request.resource.data.approved == resource.data.approved
           && request.resource.data.ownerUid == resource.data.ownerUid
         );
 
       allow delete: if isAdmin();
 
+
+      // =======================================
+      // MENU ITEMS
+      // =======================================
+
       match /menu/{itemId} {
+
         allow read: if get(vendorPath(vendorId)).data.approved == true
           || isAdmin()
           || (
@@ -94,7 +141,18 @@ service cloud.firestore {
             && vendorOwner(vendorId) == request.auth.uid
           );
 
-        allow write: if isAdmin()
+        // 2417591: Validate sold-out and availability fields.
+
+        allow create, update: if validMenuFlags()
+          && (
+            isAdmin()
+            || (
+              signedIn()
+              && vendorOwner(vendorId) == request.auth.uid
+            )
+          );
+
+        allow delete: if isAdmin()
           || (
             signedIn()
             && vendorOwner(vendorId) == request.auth.uid
@@ -134,6 +192,7 @@ service cloud.firestore {
     }
 
     // Convert a cart item into its checkout line.
+
     function cartLine(itemId, item) {
       return {
         'cartItemId': itemId,
@@ -145,6 +204,7 @@ service cloud.firestore {
     }
 
     // Calculate the item total in integer cents.
+
     function lineTotal(item) {
       return item.size() == 0
         ? 0
@@ -157,6 +217,7 @@ service cloud.firestore {
     // =========================================
 
     function validGroupCheckout(orderId) {
+
       let data = request.resource.data;
       let groupId = data.groupOrderId;
       let before = get(groupPath(groupId)).data;
@@ -164,11 +225,14 @@ service cloud.firestore {
       let vendor = get(vendorPath(data.vendorId)).data;
 
       return validGroupId(groupId)
+
         && orderId == 'group-' + groupId
         && data.isGroupOrder == true
         && before.hostUid == request.auth.uid
         && isGroupMember(groupId)
         && before.status == 'open'
+
+        // Validate the restaurant.
 
         && data.vendorId == before.shopId
         && data.vendorName == vendor.name
@@ -176,14 +240,18 @@ service cloud.firestore {
         && vendor.isOpen == true
 
         // Order must match the validated shared cart.
+
         && before.cartLines.size() > 0
         && data.items == before.cartLines
         && data.total == before.totalCents / 100.0
 
         // Close the group in the same transaction.
+
         && after.status == 'submitted'
         && after.orderId == orderId
         && after.submittedAt == request.time
+
+        // Validate checkout information.
 
         && validText(data.studentName, 100)
         && validText(data.mahallah, 100)
@@ -210,6 +278,9 @@ service cloud.firestore {
 
     match /orders/{orderId} {
 
+      // Students, assigned vendors and admins
+      // can read the appropriate orders.
+
       allow read: if signedIn()
         && (
           resource.data.studentUid == request.auth.uid
@@ -217,16 +288,27 @@ service cloud.firestore {
           || isAdmin()
         );
 
+
+      // =======================================
+      // CREATE ORDER
+      // =======================================
+
       allow create: if signedIn()
+
         && request.resource.data.studentUid == request.auth.uid
+
         && request.resource.data.status == 'Received'
+
         && request.resource.data.vendorOwnerUid
           == vendorOwner(request.resource.data.vendorId)
 
         && (
+
           // Existing individual orders.
+
           (
             !orderId.matches('^group-.*')
+
             && !request.resource.data.keys().hasAny([
               'groupOrderId', 'isGroupOrder'
             ])
@@ -235,30 +317,58 @@ service cloud.firestore {
           ||
 
           // 2417185: Group Orders.
+
           (
             request.resource.data.keys().hasAll([
               'groupOrderId', 'isGroupOrder'
             ])
+
             && validGroupCheckout(orderId)
           )
         );
 
-      // Vendor changes order status.
+
+      // =======================================
+      // VENDOR UPDATE
+      // =======================================
+
+      // Vendors can change the status of their orders.
+
       allow update: if signedIn()
+
         && resource.data.vendorOwnerUid == request.auth.uid
+
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly(['status']);
 
-      // Student changes pickup time.
+
+      // =======================================
+      // STUDENT UPDATE
+      // =======================================
+
+      // Students can change pickup time while
+      // the order status is Received.
+
       allow update: if signedIn()
+
         && resource.data.studentUid == request.auth.uid
+
         && resource.data.status == 'Received'
+
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly(['pickupTime']);
 
-      // Existing order cancellation.
+
+      // =======================================
+      // STUDENT DELETE
+      // =======================================
+
+      // Students can cancel their own received orders.
+
       allow delete: if signedIn()
+
         && resource.data.studentUid == request.auth.uid
+
         && resource.data.status == 'Received';
     }
 
@@ -271,19 +381,36 @@ service cloud.firestore {
 
       allow read: if signedIn();
 
+      // Only the student who collected an order
+      // can submit a review for that order.
+
       allow create: if signedIn()
+
         && exists(orderPath(orderId))
-        && get(orderPath(orderId)).data.studentUid == request.auth.uid
-        && request.resource.data.studentUid == request.auth.uid
-        && get(orderPath(orderId)).data.status == 'Collected'
+
+        && get(orderPath(orderId)).data.studentUid
+          == request.auth.uid
+
+        && request.resource.data.studentUid
+          == request.auth.uid
+
+        && get(orderPath(orderId)).data.status
+          == 'Collected'
+
+        // Review details must match the actual order.
 
         && request.resource.data.orderId == orderId
+
         && request.resource.data.vendorId
           == get(orderPath(orderId)).data.vendorId
+
         && request.resource.data.vendorName
           == get(orderPath(orderId)).data.vendorName
+
         && request.resource.data.studentName
           == get(orderPath(orderId)).data.studentName
+
+        // Validate the allowed fields.
 
         && request.resource.data.keys().hasOnly([
           'orderId', 'vendorId', 'vendorName', 'studentUid',
@@ -295,15 +422,28 @@ service cloud.firestore {
           'studentName', 'rating', 'comment', 'createdAt'
         ])
 
+        // Rating must be an integer from 1 to 5.
+
         && request.resource.data.rating is int
+
         && request.resource.data.rating >= 1
+
         && request.resource.data.rating <= 5
 
+        // Review comment must not exceed 280 characters.
+
         && request.resource.data.comment is string
+
         && request.resource.data.comment.size() <= 280
+
         && request.resource.data.createdAt == request.time;
 
+      // Reviews cannot be modified after submission.
+
       allow update: if false;
+
+      // Admins can delete inappropriate reviews.
+
       allow delete: if isAdmin();
     }
 
@@ -314,21 +454,40 @@ service cloud.firestore {
 
     match /groupOrders/{groupId} {
 
+
+      // =======================================
+      // CREATE GROUP
+      // =======================================
+
       function validNewGroup() {
+
         let data = request.resource.data;
         let vendor = get(vendorPath(data.shopId)).data;
 
         return validGroupId(groupId)
+
           && data.hostUid == request.auth.uid
+
           && data.status == 'open'
+
           && data.revision == 0
+
           && data.orderId == null
+
           && data.cartLines == []
+
           && data.totalCents == 0
+
           && data.lastCartItemId == null
+
           && data.createdAt == request.time
+
           && vendor.approved == true
+
           && data.shopName == vendor.name
+
+          // The host membership must be created
+          // in the same transaction.
 
           && existsAfter(
             memberPath(groupId, request.auth.uid)
@@ -341,9 +500,16 @@ service cloud.firestore {
           ]);
       }
 
-      // Validate one cart modification against the actual
-      // item before and after the transaction.
+
+      // =======================================
+      // VALIDATE SHARED CART SUMMARY
+      // =======================================
+
+      // Validate one cart modification against the
+      // actual item before and after the transaction.
+
       function validSummaryChange() {
+
         let data = request.resource.data;
         let itemId = data.lastCartItemId;
         let path = cartPath(groupId, itemId);
@@ -365,12 +531,18 @@ service cloud.firestore {
           : [cartLine(itemId, newItem)];
 
         return isGroupMember(groupId)
+
           && resource.data.status == 'open'
+
           && data.status == 'open'
+
           && validText(itemId, 1500)
+
           && itemId.matches('^[^/]+$')
 
           && (oldItem.size() > 0 || newItem.size() > 0)
+
+          // Only the owner can modify their cart item.
 
           && (
             oldItem.size() == 0
@@ -385,20 +557,27 @@ service cloud.firestore {
             )
           )
 
+          // Every cart modification must increase
+          // the group revision by one.
+
           && data.revision == resource.data.revision + 1
 
           && data.diff(resource.data).affectedKeys().hasOnly([
-            'revision', 'cartLines', 'totalCents', 'lastCartItemId'
+            'revision', 'cartLines', 'totalCents',
+            'lastCartItemId'
           ])
 
           // All other cart lines must remain unchanged.
+
           && data.cartLines == resource.data.cartLines
             .removeAll(oldLine).concat(newLine)
 
           && data.cartLines.size() <= 50
 
           // Verify the exact change in price.
+
           && data.totalCents is int
+
           && data.totalCents >= 0
 
           && data.totalCents
@@ -407,15 +586,26 @@ service cloud.firestore {
               + lineTotal(newItem);
       }
 
+
+      // =======================================
+      // SUBMIT GROUP ORDER
+      // =======================================
+
       function validSubmission() {
+
         let id = 'group-' + groupId;
         let order = getAfter(orderPath(id)).data;
 
         return resource.data.hostUid == request.auth.uid
+
           && isGroupMember(groupId)
+
           && resource.data.status == 'open'
+
           && request.resource.data.status == 'submitted'
+
           && request.resource.data.orderId == id
+
           && request.resource.data.submittedAt == request.time
 
           && request.resource.data.diff(resource.data)
@@ -423,20 +613,38 @@ service cloud.firestore {
               'status', 'orderId', 'submittedAt'
             ])
 
+          // Prevent duplicate group orders.
+
           && !exists(orderPath(id))
+
           && existsAfter(orderPath(id))
+
           && order.groupOrderId == groupId
+
           && order.studentUid == request.auth.uid
+
           && order.isGroupOrder == true
+
           && order.status == 'Received'
+
           && order.createdAt == request.time;
       }
 
+
+      // =======================================
+      // CANCEL GROUP ORDER
+      // =======================================
+
       function validCancellation() {
+
         return resource.data.hostUid == request.auth.uid
+
           && isGroupMember(groupId)
+
           && resource.data.status == 'open'
+
           && request.resource.data.status == 'cancelled'
+
           && request.resource.data.cancelledAt == request.time
 
           && request.resource.data.diff(resource.data)
@@ -445,28 +653,54 @@ service cloud.firestore {
             ]);
       }
 
+
+      // =======================================
+      // GROUP DOCUMENT PERMISSIONS
+      // =======================================
+
+      // Only members can read the group.
+
       allow get: if isGroupMember(groupId);
+
+      // Prevent users from listing invitation codes.
+
       allow list: if false;
 
       allow create: if signedIn()
         && validNewGroup();
 
       // Evaluate only the relevant group operation.
+
       allow update: if signedIn()
         && (
+
+          // Shared cart modification.
+
           (
             request.resource.data.status == 'open'
+
             && request.resource.data.lastCartItemId is string
+
             && validSummaryChange()
           )
+
           ||
+
+          // Host submits the group order.
+
           (
             request.resource.data.status == 'submitted'
+
             && validSubmission()
           )
+
           ||
+
+          // Host cancels the group order.
+
           (
             request.resource.data.status == 'cancelled'
+
             && validCancellation()
           )
         );
@@ -485,10 +719,16 @@ service cloud.firestore {
 
         allow list: if isGroupMember(groupId);
 
+        // Users can only create their own membership.
+
         allow create: if isUser(uid)
+
           && validGroupId(groupId)
+
           && request.resource.data.uid == uid
+
           && validText(request.resource.data.displayName, 100)
+
           && request.resource.data.joinedAt == request.time
 
           && request.resource.data.keys().hasOnly([
@@ -496,6 +736,7 @@ service cloud.firestore {
           ])
 
           && existsAfter(groupPath(groupId))
+
           && getAfter(groupPath(groupId)).data.status == 'open';
 
         allow update, delete: if false;
@@ -508,17 +749,30 @@ service cloud.firestore {
 
       match /items/{cartItemId} {
 
+
+        // Validate that cart changes and group summary
+        // changes happen in the same transaction.
+
         function validCartRevision() {
+
           let before = get(groupPath(groupId)).data;
           let after = getAfter(groupPath(groupId)).data;
 
           return before.status == 'open'
+
             && after.status == 'open'
+
             && after.revision == before.revision + 1
+
             && after.lastCartItemId == cartItemId;
         }
 
+
+        // Validate cart item ownership, availability,
+        // quantity and actual menu price.
+
         function validCartItem() {
+
           let data = request.resource.data;
           let group = get(groupPath(groupId)).data;
           let vendor = get(vendorPath(group.shopId)).data;
@@ -532,24 +786,47 @@ service cloud.firestore {
           ).data;
 
           return data.memberUid == request.auth.uid
+
             && data.memberName == member.displayName
+
             && data.menuItemId is string
 
             && cartItemId
               == request.auth.uid + '_' + data.menuItemId
 
+            // Validate quantity.
+
             && data.qty is int
+
             && data.qty >= 1
+
             && data.qty <= 20
 
+            // Validate restaurant and item availability.
+
             && vendor.approved == true
+
             && vendor.isOpen == true
+
             && menu.available == true
 
+            // Respect the Sold Out feature.
+            // Older menu documents may not contain this field.
+            && (
+              !('soldOut' in menu)
+              || menu.soldOut == false
+            )
+
+            // Prevent users from supplying fake prices.
+
             && data.name == menu.name
+
             && data.price == menu.price
+
             && data.price is number
+
             && data.price >= 0
+
             && data.updatedAt == request.time
 
             && data.keys().hasOnly([
@@ -558,23 +835,41 @@ service cloud.firestore {
             ]);
         }
 
+
+        // Only group members can read cart items.
+
         allow read: if isGroupMember(groupId);
 
+
+        // Members can add their own items.
+
         allow create: if isGroupMember(groupId)
+
           && validCartItem()
+
           && validCartRevision();
 
+
+        // Members can update their own items only.
+
         allow update: if isGroupMember(groupId)
+
           && resource.data.memberUid == request.auth.uid
 
           && request.resource.data.menuItemId
             == resource.data.menuItemId
 
           && validCartItem()
+
           && validCartRevision();
 
+
+        // Members can remove their own items only.
+
         allow delete: if isGroupMember(groupId)
+
           && resource.data.memberUid == request.auth.uid
+
           && validCartRevision();
       }
     }

@@ -1,6 +1,9 @@
 
 import { Link } from 'react-router'
 
+// 2417591: Opening Hours and Sold Out feature.
+import ShopStatusBadge from '../features/opening-hours/ShopStatusBadge.jsx'
+
 // VendorCard displays information about one restaurant.
 // Clicking the card navigates to that restaurant's menu page.
 function VendorCard({ vendor }) {
@@ -37,14 +40,8 @@ function VendorCard({ vendor }) {
           Open: {vendor.openHours}
         </p>
 
-        {/* Display the restaurant's open or closed status. */}
-        <span
-          className={
-            vendor.isOpen ? 'status open' : 'status closed'
-          }
-        >
-          {vendor.isOpen ? 'Open now' : 'Closed'}
-        </span>
+        {/* 2417591: Open or closed, from the hours and the vendor's switch. */}
+        <ShopStatusBadge vendor={vendor} />
       </div>
     </Link>
   )

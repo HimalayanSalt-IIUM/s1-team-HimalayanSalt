@@ -264,3 +264,32 @@ Screenshot evidence is retained for the individual report.
 - Final integration into main and website deployment remain subject to team review and approval.
 
 ---
+
+## Entry 005 - Vendor Insights Feature
+
+- **Name:** Izzat Rosli
+- **Matric Number:** 2411761
+- **Date:** 15 December 2026
+- **AI Tool:** Claude Code
+- **Branch:** `feature-vendor-insights`
+
+### Purpose
+
+To build the Vendor Insights feature. A shop's vendor opens a vendor-only Insights page and sees, for Today, the last 7 days or all time, the number of orders, total sales, items sold, the top 5 best sellers and the busiest pickup hours. It reads only the vendor's own orders, and the numbers update live.
+
+### AI Assistance
+
+- Helped plan the feature: a separate `/insights` page that works out the numbers in the browser from the vendor's existing orders, with no new Firestore data.
+- Supplied the code and tests for each step, which I pasted in, ran and committed myself one task at a time: `insightsLogic.js`, `useVendorInsights.js`, `InsightsPage.jsx`, `insights.css`, the route, the dashboard link and the rule comment.
+- Reviewed the finished code and added protection against old orders with missing items or totals.
+
+### Human Verification
+
+- Pasted and committed each task myself; watched every test fail before the code and pass after. Full suite: 50/50 passing.
+- Fixed the insights route so only vendors can open it, and fixed the invisible "View insights" button.
+- Tested as a student: placed an order and saw the vendor's insights update live; opening /insights as a student redirected me away.
+- Claude checked the vendor view in my browser (totals, best sellers, busy hours, period buttons).
+
+### Remaining Limitations
+
+Offline support (Workbox caching route) is planned for v1.1. Busy hours count only orders with a valid pickup time.

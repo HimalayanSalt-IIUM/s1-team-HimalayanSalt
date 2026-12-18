@@ -281,6 +281,10 @@ service cloud.firestore {
       // Students, assigned vendors and admins
       // can read the appropriate orders.
 
+      // Vendor Insights - 2411761
+      // The insights page reads the vendor's own orders using
+      // where('vendorOwnerUid', '==', uid).
+
       allow read: if signedIn()
         && (
           resource.data.studentUid == request.auth.uid

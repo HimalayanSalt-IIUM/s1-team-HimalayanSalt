@@ -293,3 +293,107 @@ To build the Vendor Insights feature. A shop's vendor opens a vendor-only Insigh
 ### Remaining Limitations
 
 Offline support (Workbox caching route) is planned for v1.1. Busy hours count only orders with a valid pickup time.
+
+---
+
+## Entry 006 - PWA Base and Group Orders Offline Support
+
+- **Name:** Majdi
+- **Matric Number:** 2417185
+- **Date:** 18–19 December 2026
+- **AI Tool:** ChatGPT
+- **Branch:** `feature-pwa-base`
+- **Target Version:** v1.1
+
+### Purpose
+
+To upgrade the shared CampusEats application into a Progressive Web App (PWA) and provide offline support for the Group Orders feature.
+
+Students can install CampusEats on their devices and view previously loaded group orders, shared cart items and restaurant menus without an internet connection.
+
+### AI Assistance
+
+- Assisted with the PWA configuration using Vite and Workbox.
+- Assisted with application icons and web app manifest configuration.
+- Configured service worker generation and application caching.
+- Assisted with Firestore offline persistence.
+- Improved offline handling in the Group Orders pages.
+- Added an offline warning to inform students about connection limitations.
+- Disabled group creation, joining, cart changes and checkout while offline.
+- Preserved access to previously cached group order data.
+- Assisted with browser cache and service worker troubleshooting.
+- Guided manual PWA installation and offline testing.
+- Assisted with organizing screenshot evidence.
+- Provided Git commands and commit organization guidance.
+
+### Human Verification
+
+#### Automated Testing
+
+- Ran the full automated test suite: 74 out of 74 tests passed.
+- Verified that all 24 Group Orders tests passed.
+- Ran lint: 0 errors and 1 existing warning.
+- Completed the production build successfully.
+- Verified that the service worker and Workbox files were generated.
+- Verified that 21 entries were included in the precache.
+- Ran npm audit: 0 vulnerabilities reported.
+
+#### PWA Testing
+
+- Installed CampusEats as a Progressive Web App.
+- Tested the production build using the local preview server.
+- Used browser developer tools to simulate an offline connection.
+- Verified that previously loaded restaurant listings remained accessible offline.
+- Verified that previously loaded restaurant menus remained accessible offline.
+- Tested service worker registration and cache storage.
+- Cleared old service workers and caches when troubleshooting.
+
+#### Group Orders Offline Testing
+
+- Opened an existing group order while online.
+- Loaded restaurant menu items and shared cart data.
+- Switched the browser network connection to offline mode.
+- Reloaded the group order page.
+- Verified that previously cached group order information remained accessible.
+- Verified that the cached shared cart displayed its items and total.
+- Verified that the offline warning appeared.
+- Verified that cart modification buttons were disabled while offline.
+- Verified that group checkout was disabled while offline.
+
+The Group Orders feature uses a read-only offline approach. Students can view previously cached information, but group order changes require an internet connection.
+
+#### Git Collaboration
+
+- Created the PWA feature branch from the updated main branch.
+- Preserved the existing group members' features.
+- Separated the implementation into three commits.
+- Included the matric number in each commit message.
+- Verified that the local working tree was clean.
+
+| Commit | Description |
+|---|---|
+| `0c3689b` | Implement PWA base and Firestore offline persistence |
+| `9efe3b6` | Add offline support for Group Orders |
+| `7c0138c` | Add PWA and Group Orders offline testing evidence |
+
+#### Testing Evidence
+
+The following screenshots are stored in `docs/evidence/`:
+
+- `pwa-installed-app.png`
+- `pwa-offline-vendors.png`
+- `pwa-offline-menu.png`
+- `2417185-group-cart.png`
+- `2417185-group-orders-offline-menu.png`
+
+### Remaining Limitations
+
+- Offline access depends on previously cached application data.
+- Creating or joining a group requires an internet connection.
+- Shared cart changes and checkout require an internet connection.
+- Group order changes are not queued for offline submission.
+- Cached information may not reflect the latest server data until the connection is restored.
+- Additional checkout security regression testing is required.
+- The production build still reports a large JavaScript bundle warning.
+- Additional manifest, final offline cart and reconnection evidence is pending.
+- Pull request review, merging and production deployment are pending.

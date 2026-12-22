@@ -397,3 +397,37 @@ The following screenshots are stored in `docs/evidence/`:
 - The production build still reports a large JavaScript bundle warning.
 - Additional manifest, final offline cart and reconnection evidence is pending.
 - Pull request review, merging and production deployment are pending.
+
+---
+
+## Entry 007 - Opening Hours and Sold Out Feature
+
+- **Name:** Hasif Fahmi
+- **Matric Number:** 2417591
+- **Date:** 22 December 2026
+- **AI Tool:** Claude
+- **Branch:** `shop-2417591`
+
+### Purpose
+
+To build the Opening Hours and Sold Out feature for Selera Kampung. The shop's vendor sets opening and closing time and marks menu items as sold out. Students see the changes live. The fields used are `openHours` (shop) and `soldOut` (menu item).
+
+### AI Assistance
+
+- Explored the project structure and explained how the existing code worked.
+- Wrote the helper functions that read and format opening hours, work out Open now / Closed (including shops that close after midnight), and check if an item is sold out.
+- Wrote the Firestore functions, the clock hook that refreshes every minute, the status badge and the vendor's opening-hours form.
+- Kept the older `available` field equal to the opposite of `soldOut`, so the cart, Daily Special and existing data keep working.
+- Guided the edits to VendorCard, VendorPage, DashboardPage, MenuItemCard, MenuManager, CartProvider, SpecialManager, vendors.js and shopImporter.js.
+- Added Firestore rules checks: `openHours` must be text of 60 characters or fewer, and `isOpen`, `soldOut` and `available` must be true/false.
+- Helped fix import errors, a file name capitalisation problem, and Git push permission errors.
+
+### Human Verification
+
+- Created the feature files and applied the code changes by hand.
+- Ran the website locally with `npm run dev` and tested the feature as the vendor and as a student.
+- Checked that opening hours and sold-out items change for students without refreshing the page.
+
+### Remaining Limitations
+
+The updated `firestore.rules` have not been tested in the Firebase emulator. Opening hours use the time on the student's device. A closed shop still allows items to be added to the cart.

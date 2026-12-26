@@ -292,7 +292,14 @@ To build the Vendor Insights feature. A shop's vendor opens a vendor-only Insigh
 
 ### Remaining Limitations
 
-Offline support (Workbox caching route) is planned for v1.1. Busy hours count only orders with a valid pickup time.
+A vendor must open Insights online once before it works offline, and again after an update that changes the page. Busy hours count only orders with a valid pickup time.
+
+### Version 1.1 Update: Offline Support (26 December 2026)
+
+- **Branch:** `feature-vendor-insights-offline`
+- **AI Assistance:** Claude Code supplied the offline message, the `useOnline.js` hook, two tests and the Workbox caching route, and helped me troubleshoot the offline test. I pasted in and committed the code myself.
+- **Human Verification:** Full suite 76/76 passing. Logged in as my vendor, set DevTools to Offline and saw the offline message with my saved orders.
+- **How it works:** Workbox caches the page's JS and CSS (Cache First). The orders come from Firestore's offline cache.
 
 ---
 

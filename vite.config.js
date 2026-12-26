@@ -66,7 +66,10 @@ export default defineConfig({
         globPatterns: [
           '**/*.{js,css,html,svg,png,ico,woff,woff2}',
         ],
-
+        // 2411761: leave the vendor-only Insights files out of the precache.
+        // The Vendor Insights route below caches them instead.
+        globIgnores: ['**/node_modules/**/*', '**/InsightsPage-*'],
+        
         cleanupOutdatedCaches: true,
 
         navigateFallback: '/index.html',
@@ -77,7 +80,21 @@ export default defineConfig({
 
         // Individual feature runtime caching routes
         // will be added by each group member.
-        runtimeCaching: [],
+                runtimeCaching: [
+
+          // Feature: Vendor Insights · owner 2411761
+          // Saves the Insights page's JS and CSS the first time a vendor opens it.
+          {
+            urlPattern: /\/assets\/InsightsPage-.*\.(?:js|css)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'vendor-insights',
+              expiration: { maxEntries: 4 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+
+        ],
 
       },
 

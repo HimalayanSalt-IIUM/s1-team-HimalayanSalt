@@ -14,6 +14,7 @@ import {
   formatHour,
 } from './insightsLogic.js'
 import './insights.css'
+import { useOnline } from './useOnline.js'
 
 // Show money as "RM 12.50".
 function formatRM(amount) {
@@ -25,6 +26,9 @@ export default function InsightsPage() {
 
   // Live orders for this vendor's shop.
   const { orders, loading, error } = useVendorInsights(user?.uid)
+
+    // False when the browser has no internet.
+  const online = useOnline()
 
   // The chosen period. All time shows something even with old orders.
   const [period, setPeriod] = useState('all')
@@ -61,6 +65,13 @@ export default function InsightsPage() {
       </p>
 
       <h2 className="section-title">Shop insights</h2>
+
+      {/* Offline: the orders come from Firestore's saved copy. */}
+      {!online && (
+        <p className="insights-offline" role="status">
+          You are offline. Showing the orders saved on this device.
+        </p>
+      )}
 
       {/* Period buttons. */}
       <div className="insights-periods">

@@ -1,8 +1,8 @@
 // Feature: Vendor Insights · 2411761
 // Tests for the insights page. The live hook is replaced by a mock.
 
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 
@@ -94,5 +94,25 @@ describe('InsightsPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Could not load insights: Missing or insufficient permissions.'
     )
+  })
+})
+
+describe('InsightsPage offline', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('shows no offline message when online', () => {
+    showPage({ orders: [order(5, [], '12:00')] })
+
+    expect(screen.queryByText(/You are offline/)).not.toBeInTheDocument()
+  })
+
+  it('shows the message and keeps the numbers when the connection drops', () => {
+    showPage({ orders: [order(5, [], '12:00')] })
+
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    act(() => window.dispatchEvent(new Event('offline')))
+
+    expect(screen.getByRole('status')).toHaveTextContent('You are offline')
+    expect(screen.getByText('RM 5.00')).toBeInTheDocument()
   })
 })

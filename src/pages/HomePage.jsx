@@ -7,6 +7,11 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useVendors } from '../hooks/useVendors.js'
 import { useVendor } from '../hooks/useVendor.js'
 
+//Allergen-halal feature
+import { useAllergenHalal } from '../features/allergen-halal/data/useAllergenHalal.js'
+import TagFilterBar from '../features/allergen-halal/screen/TagFilterBar.jsx'
+import TagFilterItem from '../features/allergen-halal/screen/TagFilterItem.jsx'
+
 // Display the daily special of any approved vendor.
 function VendorDailySpecial({ vendorId }) {
 
@@ -77,6 +82,9 @@ export default function HomePage() {
   // Load all approved restaurants from Firestore.
   const { vendors, loading, error, reload } = useVendors()
 
+  //2412921: Real-time Halal / Allergen menu filtering.
+  const allergenHalal = useAllergenHalal()
+
   // Week 9: Focus today's special when opened
   // from the installed application's shortcut.
   useEffect(() => {
@@ -105,8 +113,47 @@ export default function HomePage() {
     )
   }
 
+  //2412921: Handle tag filter
+  const handleAddFilteredItem = (item) => {
+      if (!onAddToCart) return
+      onAddToCart({
+        id: item.id,
+        vendorId: item.vendorId,
+        name: item.name,
+        category: item.category,
+        description: item.description,
+        price: item.price,
+        available: item.available,
+        tags: item.tags,
+      })
+    }
+
   return (
     <>
+      {/*2412921: Filter menu items across vendors by Halal or allergen tag. */}
+      <section aria-label="Filter by Halal or Allergen">
+        <h2 className="section-title">
+          Filter by Halal / Allergen
+        </h2>
+
+        <TagFilterBar
+          tags={allergenHalal.availableTags}
+          selectedTag={allergenHalal.selectedTag}
+          onSelectTag={allergenHalal.setSelectedTag}
+        />
+
+        {allergenHalal.selectedTag !== 'All' && (
+          <TagFilterItem
+            items={allergenHalal.items}
+            selectedTag={allergenHalal.selectedTag}
+            loading={allergenHalal.loading}
+            error={allergenHalal.error}
+            isOfflineData={allergenHalal.isOfflineData}
+            onAdd={handleAddFilteredItem}
+          />
+        )}
+      </section>
+
       {/* Display daily specials from all approved vendors. */}
       <section
         id="todays-special"

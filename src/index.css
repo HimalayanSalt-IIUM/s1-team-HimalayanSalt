@@ -728,3 +728,81 @@ a.card:hover { border-color: var(--green-light); }
     width: 100%;
   }
 }
+
+/* =========================================
+   PERSONAL FEATURE: HALAL & ALLERGEN TAGS
+   ========================================= */
+
+/* Filter bar container on HomePage (TagFilterBar.jsx) */
+.tag-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Override full-width .btn so filter buttons sit side by side */
+.tag-filter-bar .btn {
+  width: auto;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+/* Inactive filter button */
+.tag-filter-bar .btn-secondary {
+  background: #fff;
+  color: var(--text);
+  border: 1px solid #cbd5e1;
+}
+
+/* Active filter button matching CampusEats theme */
+.tag-filter-bar .btn-active {
+  background: var(--green);
+  color: #fff;
+  border: 1px solid var(--green);
+}
+
+/* Tag badge row inside MenuItemCard.jsx */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0.35rem 0 0.5rem;
+}
+
+/* Scoped inside .tag-list so it does not override the header cart .badge */
+.tag-list .badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Halal tag: green */
+.tag-list .badge-halal {
+  background: #e3f7e8;
+  color: #1b7a3a;
+}
+
+/* Non-Halal tag: red */
+.tag-list .badge-non-halal {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+/* Allergen & dietary tags: amber */
+.tag-list .badge-allergen {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Responsive grid for filtered menu items (TagFilterItem.jsx) */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}

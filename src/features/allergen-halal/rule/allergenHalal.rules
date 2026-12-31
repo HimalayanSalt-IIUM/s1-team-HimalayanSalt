@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVendorOwnerOrAdmin(vendorId) {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid == request.auth.uid
+      );
+    }
+
+    function validMenuTags(tags) {
+      return tags is list
+        && tags.size() <= 8
+        && tags.hasOnly([
+          'Halal',
+          'Non-Halal',
+          'Vegetarian',
+          'Nut-Free',
+          'Sugar Free',
+          'Dairy Free',
+          'Gluten Free',
+          'High Protein'
+        ]);
+    }
+
+    match /vendors/{vendorId}/menu/{menuId} {
+      allow read: if true;
+
+      allow create: if isVendorOwnerOrAdmin(vendorId)
+        && (!('tags' in request.resource.data) || validMenuTags(request.resource.data.tags));
+
+      allow update: if isVendorOwnerOrAdmin(vendorId)
+        && (!('tags' in request.resource.data) || validMenuTags(request.resource.data.tags));
+
+      allow delete: if isVendorOwnerOrAdmin(vendorId);
+    }
+  }
+}

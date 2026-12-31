@@ -13,6 +13,26 @@ function MenuItemCard({ item, onAdd }) {
 
       <p className="tag">{item.category}</p>
 
+      //--------------2412921: Allergen-Halal Tag Feature---------------
+     {tags.length > 0 && (
+        <div className="tag-list" aria-label="Dietary and allergen tags">
+          {tags.map((tag) => {
+            const modifier =
+              tag === 'Halal'
+                ? 'badge-halal'
+                : tag === 'Non-Halal'
+                  ? 'badge-non-halal'
+                  : 'badge-allergen'
+            return (
+              <span key={tag} className={`badge ${modifier}`}>
+                {tag}
+              </span>
+            )
+          })}
+        </div>
+      )}     
+      //----------------------------------------------------------------
+
       <h3>{item.name}</h3>
 
       {item.description && (

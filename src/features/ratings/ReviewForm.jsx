@@ -12,7 +12,7 @@ export default function ReviewForm({ order, user }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault()
     setError('')
 
@@ -26,18 +26,14 @@ export default function ReviewForm({ order, user }) {
 
     setBusy(true)
 
-    try {
-      await submitReview(user, order, { rating, comment })
-      // The live listener in OrderReview swaps this form
-      // for the saved review, so nothing else is needed here.
-    } catch (err) {
+    submitReview(user, order, { rating, comment }).catch((err) => {
       setError(
         err.code === 'permission-denied'
           ? 'This order cannot be reviewed. Only the student who collected it can review it, once.'
           : `Could not save your review: ${err.message}`
       )
       setBusy(false)
-    }
+    })
   }
 
   return (

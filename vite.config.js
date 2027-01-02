@@ -94,6 +94,13 @@ export default defineConfig({
             },
           },
 
+          // Feature: Ratings · owner 2418979
+          {
+            urlPattern: ({ url }) => url.pathname === '/data/ratings.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'ratings-data' },
+          },
+
         ],
 
       },

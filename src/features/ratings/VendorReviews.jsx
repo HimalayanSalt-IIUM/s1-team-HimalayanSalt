@@ -69,6 +69,8 @@ export default function VendorReviews({ vendorId }) {
     <section>
       <h2 className="section-title">Ratings and reviews</h2>
 
+      {reviews.some((r) => r.fromCache) && <p className="muted">Saved copy from your last visit.</p>}
+
       {count === 0 ? (
         <div className="card">
           <p className="muted">
@@ -94,6 +96,7 @@ export default function VendorReviews({ vendorId }) {
                   <span className="muted">{formatDate(review.createdAt)}</span>
                 </div>
                 <StarDisplay value={review.rating} />
+                {review.pending && <p className="muted">Waiting to send</p>}
                 {review.comment && <p>{review.comment}</p>}
               </li>
             ))}

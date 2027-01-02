@@ -44,6 +44,8 @@ export default function OrderReview({ order }) {
       <div className="order-review">
         <p className="cart-name">Your review</p>
         <StarDisplay value={review.rating} />
+        {review.pending && <p className="muted">Waiting to send</p>}
+        {review.fromCache && !review.pending && <p className="muted">Saved copy from your last visit.</p>}
         {review.comment && <p>{review.comment}</p>}
       </div>
     )

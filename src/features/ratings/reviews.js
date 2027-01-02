@@ -22,8 +22,6 @@ import { validateReview } from './ratingsLogic.js'
 
 // Save a review for a collected order.
 export function submitReview(user, order, { rating, comment }) {
-
-  // Stop bad input before it reaches Firestore.
   const { valid, errors } = validateReview({ rating, comment })
 
   if (!valid) {
@@ -48,25 +46,28 @@ export function submitReview(user, order, { rating, comment }) {
   })
 }
 
-// Listen to the review (if any) written for one order.
-// Sends null when the order has not been reviewed yet.
+// Listen to the review for one order (null if none).
 export function subscribeToOrderReview(orderId, onData, onError) {
   return onSnapshot(
     doc(db, 'reviews', orderId),
-
+    { includeMetadataChanges: true },
     (snapshot) => {
       onData(
         snapshot.exists()
-          ? { ...snapshot.data(), id: snapshot.id }
+          ? {
+              ...snapshot.data(),
+              id: snapshot.id,
+              pending: snapshot.metadata.hasPendingWrites,
+              fromCache: snapshot.metadata.fromCache,
+            }
           : null
       )
     },
-
     onError
   )
 }
 
-// Listen to all reviews written for one shop.
+// Listen to all reviews for one shop, newest first.
 export function subscribeToVendorReviews(vendorId, onData, onError) {
   const q = query(
     collection(db, 'reviews'),
@@ -75,15 +76,15 @@ export function subscribeToVendorReviews(vendorId, onData, onError) {
 
   return onSnapshot(
     q,
-
+    { includeMetadataChanges: true },
     (snapshot) => {
       const reviews = snapshot.docs.map((d) => ({
         ...d.data(),
         id: d.id,
+        pending: d.metadata.hasPendingWrites,
+        fromCache: d.metadata.fromCache,
       }))
 
-      // Newest first. A review that is still being saved
-      // has no server time yet, so treat it as "now".
       reviews.sort(
         (a, b) =>
           (b.createdAt?.toMillis?.() ?? Date.now()) -
@@ -92,7 +93,6 @@ export function subscribeToVendorReviews(vendorId, onData, onError) {
 
       onData(reviews)
     },
-
     onError
   )
 }

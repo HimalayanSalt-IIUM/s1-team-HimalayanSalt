@@ -3,8 +3,7 @@
 //   StarDisplay: shows a rating (supports decimals like 4.3)
 //   StarInput:   lets the student choose 1 to 5 stars
 
-import { useState } from 'react'
-import { RATING_LABELS } from './ratingsLogic.js'
+import { useEffect, useState } from 'react'
 import './ratings.css'
 
 // Read-only stars. A value of 4.3 fills 86% of the five stars.
@@ -38,6 +37,15 @@ export function StarInput({ name, value, onChange, disabled }) {
 
   const shown = hover || value
 
+  const [labels, setLabels] = useState({})
+
+  useEffect(() => {
+    fetch('/data/ratings.json')
+      .then((res) => res.json())
+      .then((data) => setLabels(data.labels))
+      .catch(() => setLabels({}))
+  }, [])
+
   return (
     <fieldset className="star-input" disabled={disabled}>
       <legend>Your rating</legend>
@@ -70,7 +78,7 @@ export function StarInput({ name, value, onChange, disabled }) {
         ))}
 
         <span className="star-hint" aria-live="polite">
-          {shown ? RATING_LABELS[shown] : 'Tap a star'}
+          {shown ? labels[shown] ?? `${shown} of 5` : 'Tap a star'}
         </span>
       </div>
     </fieldset>

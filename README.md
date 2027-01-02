@@ -11,7 +11,7 @@ Live: Pending deployment
 | 2412921 | Setup Lead | HeyDessert | Allergen and Halal Info | feature-allergens | src/features/allergens |
 | 2417185 | Member | Jackal's Corner | Group Orders | feature-group-orders | src/features/group-orders |
 | 2411761 | Member | Palas Coffee | Vendor Insights | feature-vendor-insights | src/features/vendor-insights |
-| 2418979 | Member | TBC | Ratings and Reviews | feature-ratings | src/features/ratings |
+| 2418979 | Member | Kafe Zubair | Ratings and Reviews | feature-ratings | src/features/ratings |
 | 2417591 | Member | TBC | Opening Hours and Sold Out | feature-opening-hours | src/features/opening-hours |
 
 ## Features
@@ -49,3 +49,14 @@ Base application: CampusEats Week 5 Starter.
 ## AI use
 
 See `AI_USAGE.md` for individual AI usage records.
+
+## Offline behaviour (v1.1)
+| What | Handled by | Strategy / behaviour | Owner |
+|---|---|---|---|
+| App shell (HTML, JS, CSS, icons) | Precache | Precache | Setup lead |
+| Page URLs (/shop/:id, /orders) | navigateFallback | index.html | Setup lead |
+| /__/auth/ (Google sign-in) | Denylist | Network only | Setup lead |
+| Menu photos | menu-images | CacheFirst | Setup lead |
+| Firestore data | Firestore cache | Cached reads, queued writes | Setup lead |
+| Ratings labels | ratings-data | StaleWhileRevalidate | 2418979 |
+| Ratings screen | Firestore cache | Saved copy, reviews queued | 2418979 |
